@@ -31,6 +31,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 .warnbox{background:#fff3cd;border:1.5px solid #f5b301;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;color:#664d03}
 .res{margin-top:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e6e9f0;padding:9px 0;font-size:15px}
+.row small{display:block;color:#667;font-size:12px;margin-top:3px}
 .small{padding:7px 12px;border:0;border-radius:8px;background:#fde0e0;color:#a31f1f;font-size:14px}
 .seg{display:flex;gap:8px}
 .seg label{flex:1}
@@ -38,6 +39,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 .fr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
 .fr span{flex:1}
 .fr input{width:110px;margin:0;padding:8px}
+.hint{margin-top:10px;font-size:13px;color:#664d03;background:#fff3cd;border-radius:8px;padding:8px}
 #loginModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px}
 #loginErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
 
@@ -198,6 +200,17 @@ function canMark(){return role!="view"}
 function setStatus(ok){$("status").textContent=ok?"🟢 লাইভ":"🔴 অফলাইন"}
 function keyOf(e){return String(e).toLowerCase().replace(/\./g,",")}
 function fareFor(t,a,b){return (t&&t.fares&&t.fares[a+"-"+b])||0}
+// যে অংশের ভাড়া দেওয়া আছে শুধু সেগুলোই টিকিট কাটা যাবে
+function validTos(t,from){
+ var r=[],n=(t&&t.stops)?t.stops.length:0;
+ for(var j=from+1;j<n;j++){if(fareFor(t,from,j))r.push(j)}
+ return r;
+}
+function validFroms(t){
+ var r=[],n=(t&&t.stops)?t.stops.length:0;
+ for(var i=0;i<n-1;i++){if(validTos(t,i).length)r.push(i)}
+ return r;
+}
 
 /* ---------- ডাটাবেস সংযোগ ---------- */
 function url(path){return DB+"/"+path+".json"+(idToken?"?auth="+encodeURIComponent(idToken):"")}
@@ -302,13 +315,21 @@ function show(n){
 }
 
 /* ---------- রুট ও ট্রিপ ---------- */
+function routeInfo(r){
+ var st=r.stops||[],f=r.fares||{},parts=[];
+ Object.keys(f).sort().forEach(function(k){
+  var p=k.split("-");
+  parts.push((st[p[0]]||"?")+" → "+(st[p[1]]||"?")+": "+f[k]+" টাকা");
+ });
+ return parts.join(" · ");
+}
 function drawRoutes(){
  routeKeys=Object.keys(routes).sort();
  var o="",h="";
  routeKeys.forEach(function(id,i){
   var r=routes[id];
   o+='<option value="'+i+'">'+esc(r.n)+'</option>';
-  h+='<div class="row"><span>'+esc(r.n)+'</span><button class="small" onclick="delRoute('+i+')">মুছুন</button></div>';
+  h+='<div class="row"><span>'+esc(r.n)+'<small>'+esc(routeInfo(r))+'</small></span><button class="small" onclick="delRoute('+i+')">মুছুন</button></div>';
  });
  $("tRoute").innerHTML=o;
  $("routeList").innerHTML=h||"কোনো রুট নেই";
@@ -342,23 +363,25 @@ function changeTrip(){
  drawPlan();
 }
 function resetSeg(){
- var t=trips[curTrip];
- curFrom=0;
- curTo=(t&&t.stops)?t.stops.length-1:1;
+ curFrom=-1;
+ curTo=-1;
 }
 function drawSeg(){
- var t=trips[curTrip],st=(t&&t.stops)||[],f="",o="",i,j;
- for(i=0;i<st.length-1;i++)f+='<option value="'+i+'"'+(i==curFrom?' selected':'')+'>'+esc(st[i])+'</option>';
- for(j=curFrom+1;j<st.length;j++)o+='<option value="'+j+'"'+(j==curTo?' selected':'')+'>'+esc(st[j])+'</option>';
+ var t=trips[curTrip],f="",o="",i,j;
+ var froms=validFroms(t);
+ if(froms.indexOf(curFrom)<0)curFrom=froms.length?froms[0]:0;
+ var tos=validTos(t,curFrom);
+ if(tos.indexOf(curTo)<0)curTo=tos.length?tos[tos.length-1]:curFrom+1;
+ var st=(t&&t.stops)||[];
+ for(i=0;i<froms.length;i++)f+='<option value="'+froms[i]+'"'+(froms[i]==curFrom?' selected':'')+'>'+esc(st[froms[i]])+'</option>';
+ for(j=0;j<tos.length;j++)o+='<option value="'+tos[j]+'"'+(tos[j]==curTo?' selected':'')+'>'+esc(st[tos[j]])+'</option>';
  $("fromSel").innerHTML=f;
  $("toSel").innerHTML=o;
  $("segFare").textContent=t?fareFor(t,curFrom,curTo):0;
 }
 function segChange(){
- var t=trips[curTrip],n=(t&&t.stops)?t.stops.length:2;
  curFrom=+$("fromSel").value;
  curTo=+$("toSel").value;
- if(curTo<=curFrom||curTo>=n)curTo=n-1;
  picked=[];
  drawSeg();
  drawPlan();
@@ -519,7 +542,7 @@ async function sell(){
  if(!picked.length){alert("সিট বাছাই করুন");return}
  if(!name||!phone){alert("যাত্রীর নাম আর ফোন দিন");return}
  var a=curFrom,b=curTo,unit=fareFor(t,a,b);
- if(!unit){alert("এই অংশের ভাড়া সেট করা নেই");return}
+ if(!unit){alert("এই অংশের টিকিট কাটা যাবে না");return}
  var btn=$("sellBtn"),written=[],no="",list=picked.slice();
  btn.disabled=true;btn.textContent="অপেক্ষা করুন...";
  try{
@@ -587,31 +610,33 @@ function makeFareInputs(){
  var st=$("rStops").value.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean);
  if(st.length<2){alert("কমপক্ষে দুটো স্টপ লিখুন");return}
  pendingStops=st;
- var h="";
+ var h='<div class="hint">যে অংশের টিকিট কাটা হবে না, তার ভাড়ার ঘর ফাঁকা রাখুন</div>';
  for(var i=0;i<st.length;i++){
   for(var j=i+1;j<st.length;j++){
-   h+='<div class="fr"><span>'+esc(st[i])+' → '+esc(st[j])+'</span><input type="number" id="f_'+i+'_'+j+'" placeholder="টাকা"></div>';
+   h+='<div class="fr"><span>'+esc(st[i])+' → '+esc(st[j])+'</span><input type="number" id="f_'+i+'_'+j+'" placeholder="ফাঁকা = বন্ধ"></div>';
   }
  }
  $("fareBox").innerHTML=h;
  $("rSaveBox").style.display="block";
 }
 function saveRoute(){
- var st=pendingStops,n=st.length,fares={},i,j;
+ var st=pendingStops,n=st.length,fares={},cnt=0,i,j;
  if(n<2){alert("আগে ভাড়ার ঘর তৈরি করুন");return}
  for(i=0;i<n;i++){
   for(j=i+1;j<n;j++){
    var v=parseInt($("f_"+i+"_"+j).value,10);
-   if(!v||v<1){alert(st[i]+" → "+st[j]+" এর ভাড়া দিন");return}
-   fares[i+"-"+j]=v;
+   if(v&&v>0){fares[i+"-"+j]=v;cnt++}
   }
  }
+ if(!cnt){alert("কমপক্ষে একটা অংশের ভাড়া দিন");return}
  var id=Date.now();
  var jobs=[api("routes/r"+id,"PUT",{n:st.join(" → "),stops:st,fares:fares})];
  if($("rRev").checked){
   var rs=st.slice().reverse(),rf={};
   for(i=0;i<n;i++){
-   for(j=i+1;j<n;j++){rf[(n-1-j)+"-"+(n-1-i)]=fares[i+"-"+j]}
+   for(j=i+1;j<n;j++){
+    if(fares[i+"-"+j])rf[(n-1-j)+"-"+(n-1-i)]=fares[i+"-"+j];
+   }
   }
   jobs.push(api("routes/r"+id+"b","PUT",{n:rs.join(" → "),stops:rs,fares:rf}));
  }
@@ -658,4 +683,4 @@ async function init(){
 init();
 </script>
 </body>
- </html>
+</html>

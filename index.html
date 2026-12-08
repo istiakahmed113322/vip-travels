@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ভিআইপি ট্রাভেলস - সিট প্ল্যান ও টিকিট</title>
+<link rel="icon" href="logo.png">
 <style>
 *{box-sizing:border-box}
 body{font-family:sans-serif;margin:0;background:#eef1f6;color:#1d2433}
 header{background:linear-gradient(135deg,#0a2a66,#1f5fd6);color:#fff;padding:16px 14px 18px;text-align:center;border-bottom:4px solid #f5b301;position:relative}
-header h1{margin:2px 0;font-size:24px}
+header h1{margin:6px 0 2px;font-size:24px}
 header h1 span{color:#f5b301}
 header p{margin:0;font-size:12px;opacity:.9}
+.hlogo{width:78px;height:78px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #loginBtn{position:absolute;right:8px;top:8px;border:0;border-radius:8px;padding:6px 10px;font-size:12px;background:rgba(255,255,255,.22);color:#fff}
 #status{position:absolute;left:10px;top:10px;font-size:12px}
 nav{display:flex;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);position:sticky;top:0;z-index:5}
@@ -46,8 +48,6 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 #loginModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #loginErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
 .paybox{margin-top:14px;padding:12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b301;font-size:15px;line-height:1.6}
-.paybox .pn{font-size:24px;font-weight:bold;color:#0a2a66;letter-spacing:1px}
-#payQr{display:none;max-width:220px;width:100%;margin:10px auto 0;border-radius:10px}
 
 /* সিট প্ল্যান */
 .counts{display:flex;gap:8px;margin-top:12px;text-align:center;font-size:13px}
@@ -69,6 +69,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 /* টিকিট */
 .ticket{margin-top:18px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden}
 .tk-top{background:linear-gradient(135deg,#0a2a66,#1f5fd6);color:#fff;padding:14px;text-align:center;border-bottom:4px solid #f5b301}
+.tklogo{width:58px;height:58px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;display:block;margin:0 auto 6px}
 .tk-brand{font-size:22px;font-weight:bold}
 .tk-brand span{color:#f5b301}
 .tk-sub{font-size:12px;opacity:.85;letter-spacing:2px;margin-top:2px}
@@ -96,7 +97,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
  body *{visibility:hidden}
  #ticketBox,#ticketBox *{visibility:visible}
  #ticketBox{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none;border-radius:0}
- .tk-top,.tk-fare,.tk-route,.bars i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .tk-top,.tk-fare,.tk-route,.bars i,.tklogo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .tk-cut i{background:#fff}
 }
 </style>
@@ -105,7 +106,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 <header>
 <span id="status">⚪</span>
 <button id="loginBtn" onclick="loginBtn()">🔒 লগইন</button>
-<div style="font-size:30px">🚌</div>
+<img id="hLogo" class="hlogo" alt="ভিআইপি ট্রাভেলস" onerror="this.style.display='none'">
 <h1>ভিআইপি <span>ট্রাভেলস</span></h1>
 <p id="roleTxt">দর্শক</p>
 </header>
@@ -153,10 +154,10 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
   <label>যাত্রীর নাম<input id="pname"></label>
   <label>ফোন নাম্বার<input id="pphone" type="tel" placeholder="01XXXXXXXXX"></label>
   <div id="payBox" class="paybox" style="display:none">
-   <div>👇 নিচের নম্বরে <b id="payAmt">0</b> টাকা পাঠান</div>
-   <div class="pn" id="payNum"></div>
-   <div id="payNote" style="font-size:13px;color:#664d03"></div>
-   <img id="payQr" alt="QR">
+   <div>👇 বাংলা কিউআর ডাউনলোড করে <b id="payAmt">0</b> টাকা পাঠান</div>
+   <canvas id="bqrCanvas" style="width:100%;max-width:280px;display:block;margin:10px auto;border-radius:10px;border:1px solid #ddd"></canvas>
+   <button class="btn green" type="button" onclick="downloadBQR()">⬇️ বাংলা কিউআর ডাউনলোড</button>
+   <div id="payNote" style="font-size:13px;color:#664d03;margin-top:8px"></div>
    <label>পেমেন্টের মাধ্যম<select id="pmeth"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>বাংলা কিউআর</option><option>অন্যান্য</option></select></label>
    <label>ট্রানজ্যাকশন আইডি (TrxID)<input id="ptrx" autocapitalize="characters" placeholder="যেমন: 9H7XXXXXXX"></label>
   </div>
@@ -231,11 +232,11 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
-// ====== পেমেন্ট সেটিং: এখানে নিজের নম্বর বসান ======
-var PAY_NUM="01XXXXXXXXX";
-var PAY_NOTE="বিকাশ/নগদ/রকেট (সেন্ড মানি) অথবা বাংলা কিউআর";
-var PAY_QR="";   // QR ছবি আপলোড করলে এখানে লিখুন, যেমন "qr.png"
-// ====================================================
+// ====== ছবির সেটিং (গিটহাবে এই নামে ছবি আপলোড করুন) ======
+var QR_IMG="qr.png";      // আপনার বাংলা কিউআরের ছবি
+var LOGO_IMG="logo.png";  // আপনার লোগো
+var PAY_NOTE="ছবিটি ডাউনলোড করুন। তারপর বিকাশ/নগদ/রকেট বা ব্যাংক অ্যাপে কিউআর স্ক্যান থেকে গ্যালারির ছবি বেছে নিয়ে টাকা পাঠান। শেষে নিচে TrxID দিন।";
+// ============================================================
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var DOM="@vip.travel";
 var PW_KEY="vip#";
@@ -277,6 +278,66 @@ function validFroms(t){
  var r=[],n=(t&&t.stops)?t.stops.length:0;
  for(var i=0;i<n-1;i++){if(validTos(t,i).length)r.push(i)}
  return r;
+}
+
+/* ---------- লোগো ও বাংলা কিউআর ছবি (টাকাসহ) ---------- */
+var qrImg=new Image(),logoImg=new Image(),qrOk=false,logoOk=false,lastAmt=0;
+qrImg.onload=function(){qrOk=true;drawBQR(lastAmt)};
+logoImg.onload=function(){logoOk=true;drawBQR(lastAmt)};
+qrImg.src=QR_IMG;
+logoImg.src=LOGO_IMG;
+$("hLogo").src=LOGO_IMG;
+
+function drawBQR(amt){
+ lastAmt=amt;
+ var cv=$("bqrCanvas");if(!cv)return;
+ var W=600,top=150,qw=0,qh=200;
+ if(qrOk){
+  var k=Math.min(480/qrImg.naturalWidth,560/qrImg.naturalHeight);
+  qw=qrImg.naturalWidth*k;qh=qrImg.naturalHeight*k;
+ }
+ var H=top+qh+240,ctx=cv.getContext("2d");
+ cv.width=W;cv.height=H;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ // উপরের হেডার
+ ctx.fillStyle="#0a2a66";ctx.fillRect(0,0,W,120);
+ ctx.fillStyle="#f5b301";ctx.fillRect(0,120,W,6);
+ var tx=W/2;ctx.textAlign="center";
+ if(logoOk){
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(75,60,50,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(logoImg,30,15,90,90);
+  tx=370;
+ }
+ ctx.fillStyle="#fff";
+ ctx.font="bold 40px sans-serif";ctx.fillText(COMPANY_A+COMPANY_B,tx,62);
+ ctx.font="22px sans-serif";ctx.fillText("বাংলা কিউআর পেমেন্ট",tx,98);
+ // কিউআর ছবি
+ if(qrOk){
+  ctx.drawImage(qrImg,(W-qw)/2,top,qw,qh);
+ }else{
+  ctx.fillStyle="#664d03";ctx.font="24px sans-serif";
+  ctx.fillText("কিউআর ছবি যোগ করা হয়নি",W/2,top+100);
+ }
+ // টাকার অংশ
+ var y=top+qh+55;
+ ctx.fillStyle="#1d2433";ctx.font="28px sans-serif";
+ ctx.fillText("পাঠাতে হবে",W/2,y);
+ ctx.fillStyle="#0a2a66";ctx.font="bold 66px sans-serif";
+ ctx.fillText(amt?(amt+" টাকা"):"আগে সিট বাছুন",W/2,y+80);
+ ctx.fillStyle="#667";ctx.font="22px sans-serif";
+ ctx.fillText("টাকা পাঠিয়ে TrxID ওয়েবসাইটে দিন",W/2,y+130);
+ // বর্ডার
+ ctx.strokeStyle="#cfd6e4";ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4);
+}
+function downloadBQR(){
+ if(!lastAmt){alert("আগে সিট বাছুন");return}
+ if(!qrOk){alert("কিউআর ছবি যোগ করা হয়নি");return}
+ try{
+  var a=document.createElement("a");
+  a.href=$("bqrCanvas").toDataURL("image/png");
+  a.download="vip-travels-payment-"+lastAmt+"tk.png";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+ }catch(e){alert("ডাউনলোড করা যায়নি। ছবিটি চেপে ধরে সেভ করুন।")}
 }
 
 /* ---------- ডাটাবেস সংযোগ ---------- */
@@ -416,9 +477,7 @@ function applyRole(){
  $("blockBtn").style.display=role=="admin"?"block":"none";
  $("payBox").style.display=isDirect()?"none":"block";
  $("sellBtn").textContent=isDirect()?"টিকিট তৈরি করুন":"অর্ডার জমা দিন";
- $("payNum").textContent=PAY_NUM;
  $("payNote").textContent=PAY_NOTE;
- if(PAY_QR){$("payQr").src=PAY_QR;$("payQr").style.display="block"}
  if(role=="customer"){
   if(!$("pphone").value)$("pphone").value=dispId(email);
   if(!$("pname").value){try{$("pname").value=localStorage.getItem("pn")||""}catch(e){}}
@@ -567,6 +626,7 @@ function drawPicked(){
   ?'সিট: <b>'+picked.join(", ")+'</b><br>ভাড়া: '+esc(f)+' × '+picked.length+' = <b>'+(f*picked.length)+' টাকা</b>'
   :'ওপরের প্ল্যান থেকে ফাঁকা (সবুজ) সিটে ট্যাপ করে সিট বাছুন';
  $("payAmt").textContent=f*picked.length;
+ drawBQR(f*picked.length);
 }
 function seatTap(id){
  var x=seatState(id);
@@ -649,7 +709,7 @@ function ticketHTML(t,printable){
  var route='<div><small>থেকে</small><b>'+esc(t.from||"")+'</b></div><div class="arrow">➜</div><div><small>গন্তব্য</small><b>'+esc(t.to||"")+'</b></div>';
  var sl=[].concat(t.seats||[]).join(", ");
  return '<div class="ticket"'+(printable?' id="ticketBox"':'')+'>'+
- '<div class="tk-top"><div class="tk-brand">🚌 '+COMPANY_A+'<span>'+COMPANY_B+'</span></div><div class="tk-sub">বাস টিকিট</div></div>'+
+ '<div class="tk-top"><img class="tklogo" src="'+LOGO_IMG+'" onerror="this.style.display=\'none\'"><div class="tk-brand">'+COMPANY_A+'<span>'+COMPANY_B+'</span></div><div class="tk-sub">বাস টিকিট</div></div>'+
  '<div class="tk-route">'+route+'</div>'+
  '<div class="tk-grid">'+
  '<div><small>যাত্রী</small><b>'+esc(t.name)+'</b></div>'+

@@ -33,6 +33,8 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e6e9f0;padding:9px 0;font-size:15px}
 .row small{display:block;color:#667;font-size:12px;margin-top:3px}
 .small{padding:7px 12px;border:0;border-radius:8px;background:#fde0e0;color:#a31f1f;font-size:14px}
+.small.ed{background:#dbe8ff;color:#0a2a66;margin-right:6px}
+.bt{display:flex;flex-shrink:0}
 .seg{display:flex;gap:8px}
 .seg label{flex:1}
 .segfare{margin-top:10px;padding:10px;border-radius:10px;background:#fff8e1;border:1.5px solid #f5b301;text-align:center;font-size:15px}
@@ -163,8 +165,9 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
    <button class="btn" onclick="makeFareInputs()">ভাড়ার ঘর তৈরি করুন</button>
    <div id="fareBox"></div>
    <div id="rSaveBox" style="display:none">
-    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rRev" checked style="width:20px;margin:0">উল্টো দিকের রুটও বানান</label>
-    <button class="btn green" onclick="saveRoute()">রুট সেভ করুন</button>
+    <label id="rRevWrap" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rRev" checked style="width:20px;margin:0">উল্টো দিকের রুটও বানান</label>
+    <button class="btn green" id="rSaveBtn" onclick="saveRoute()">রুট সেভ করুন</button>
+    <button class="btn gray" id="rCancel" onclick="cancelRouteEdit()" style="display:none">এডিট বাতিল</button>
    </div>
    <div id="routeList" style="margin-top:10px"></div>
   </div>
@@ -174,7 +177,8 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
    <label>গাড়ির নাম/নম্বর<input id="tBus" placeholder="যেমন: VIP-01"></label>
    <label>ছাড়ার তারিখ ও সময়<input id="tDepart" placeholder="১০ ডিসেম্বর, রাত ৯:০০"></label>
    <label>সারি সংখ্যা (প্রতি সারিতে ৪ সিট)<input id="tRows" type="number" value="10"></label>
-   <button class="btn green" onclick="addTrip()">ট্রিপ তৈরি করুন</button>
+   <button class="btn green" id="tSaveBtn" onclick="addTrip()">ট্রিপ তৈরি করুন</button>
+   <button class="btn gray" id="tCancel" onclick="cancelTripEdit()" style="display:none">এডিট বাতিল</button>
    <div id="tripList" style="margin-top:10px"></div>
   </div>
  </div>
@@ -190,6 +194,7 @@ var routes={},trips={},seats={},routeKeys=[],tripKeys=[];
 var curTrip="",curFrom=0,curTo=1,picked=[],curCheck="";
 var es={r:null,t:null,s:null};
 var pendingStops=[];
+var editRid="",editTid="";
 DB=DB.replace(/\/+$/,"");
 
 function $(id){return document.getElementById(id)}
@@ -325,11 +330,11 @@ function routeInfo(r){
 }
 function drawRoutes(){
  routeKeys=Object.keys(routes).sort();
- var o="",h="";
+ var o=(editTid&&trips[editTid])?'<option value="-1">(বর্তমান রুটই থাকুক)</option>':"",h="";
  routeKeys.forEach(function(id,i){
   var r=routes[id];
   o+='<option value="'+i+'">'+esc(r.n)+'</option>';
-  h+='<div class="row"><span>'+esc(r.n)+'<small>'+esc(routeInfo(r))+'</small></span><button class="small" onclick="delRoute('+i+')">মুছুন</button></div>';
+  h+='<div class="row"><span>'+esc(r.n)+'<small>'+esc(routeInfo(r))+'</small></span><span class="bt"><button class="small ed" onclick="editRoute('+i+')">এডিট</button><button class="small" onclick="delRoute('+i+')">মুছুন</button></span></div>';
  });
  $("tRoute").innerHTML=o;
  $("routeList").innerHTML=h||"কোনো রুট নেই";
@@ -340,7 +345,7 @@ function drawTrips(){
  tripKeys.forEach(function(id,i){
   var t=trips[id],lbl=(t.bus?t.bus+" · ":"")+t.route+(t.depart?" · "+t.depart:"");
   o+='<option value="'+i+'">'+esc(lbl)+'</option>';
-  h+='<div class="row"><span>'+esc(lbl)+'</span><button class="small" onclick="delTrip('+i+')">মুছুন</button></div>';
+  h+='<div class="row"><span>'+esc(lbl)+'</span><span class="bt"><button class="small ed" onclick="editTrip('+i+')">এডিট</button><button class="small" onclick="delTrip('+i+')">মুছুন</button></span></div>';
  });
  if(!trips[curTrip]){
   curTrip=tripKeys.length?tripKeys[tripKeys.length-1]:"";
@@ -629,6 +634,7 @@ function saveRoute(){
   }
  }
  if(!cnt){alert("কমপক্ষে একটা অংশের ভাড়া দিন");return}
+ if(editRid){api("routes/"+editRid,"PUT",{n:st.join(" → "),stops:st,fares:fares}).then(cancelRouteEdit).catch(err);return}
  var id=Date.now();
  var jobs=[api("routes/r"+id,"PUT",{n:st.join(" → "),stops:st,fares:fares})];
  if($("rRev").checked){
@@ -647,7 +653,26 @@ function saveRoute(){
 function delRoute(i){
  if(confirm("রুটটি মুছবেন?"))api("routes/"+routeKeys[i],"PUT",null).catch(err);
 }
+function editRoute(i){
+ var r=routes[routeKeys[i]];if(!r)return;
+ editRid=routeKeys[i];
+ $("rStops").value=(r.stops||[]).join(", ");
+ makeFareInputs();
+ var f=r.fares||{};
+ for(var k in f){var p=k.split("-"),e=$("f_"+p[0]+"_"+p[1]);if(e)e.value=f[k]}
+ $("rRevWrap").style.display="none";
+ $("rSaveBtn").textContent="পরিবর্তন সেভ করুন";
+ $("rCancel").style.display="block";
+ $("rStops").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelRouteEdit(){
+ editRid="";$("rStops").value="";$("fareBox").innerHTML="";$("rSaveBox").style.display="none";pendingStops=[];
+ $("rRevWrap").style.display="flex";$("rSaveBtn").textContent="রুট সেভ করুন";$("rCancel").style.display="none";
+}
+
+/* ---------- অ্যাডমিন: ট্রিপ ---------- */
 function addTrip(){
+ if(editTid){saveTripEdit();return}
  var r=routes[routeKeys[+$("tRoute").value]];
  if(!r){alert("আগে একটি রুট যোগ করুন");return}
  var rows=parseInt($("tRows").value,10)||10;
@@ -659,6 +684,35 @@ function delTrip(i){
  if(!confirm("ট্রিপ ও তার সিট প্ল্যান মুছবেন?"))return;
  var id=tripKeys[i];
  api("seats/"+id,"PUT",null).then(function(){return api("trips/"+id,"PUT",null)}).catch(err);
+}
+function editTrip(i){
+ var t=trips[tripKeys[i]];if(!t)return;
+ editTid=tripKeys[i];
+ drawRoutes();
+ $("tRoute").value="-1";
+ $("tBus").value=t.bus||"";$("tDepart").value=t.depart||"";$("tRows").value=t.rows||10;
+ $("tSaveBtn").textContent="পরিবর্তন সেভ করুন";
+ $("tCancel").style.display="block";
+ $("tBus").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelTripEdit(){
+ editTid="";drawRoutes();
+ $("tBus").value="";$("tDepart").value="";$("tRows").value=10;
+ $("tSaveBtn").textContent="ট্রিপ তৈরি করুন";
+ $("tCancel").style.display="none";
+}
+function saveTripEdit(){
+ var t=trips[editTid];if(!t){cancelTripEdit();return}
+ var rows=parseInt($("tRows").value,10)||10;
+ if(rows<1)rows=1;if(rows>26)rows=26;
+ var d={bus:$("tBus").value.trim(),depart:$("tDepart").value.trim(),rows:rows},ri=+$("tRoute").value;
+ if(rows<(t.rows||10)&&!confirm("সারি কমালে শেষের সারির বুক করা সিট আর দেখা যাবে না। চালিয়ে যাবেন?"))return;
+ if(ri>=0){
+  var r=routes[routeKeys[ri]];if(!r)return;
+  if(!confirm("রুট বদলালে এই ট্রিপের আগের বুকিং সিট প্ল্যানে মিলবে না। চালিয়ে যাবেন?"))return;
+  d.route=r.n;d.stops=r.stops;d.fares=r.fares;
+ }
+ api("trips/"+editTid,"PATCH",d).then(cancelTripEdit).catch(err);
 }
 
 /* ---------- শুরু ---------- */
@@ -683,4 +737,4 @@ async function init(){
 init();
 </script>
 </body>
-</html>
+ </html>

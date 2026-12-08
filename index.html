@@ -13,7 +13,6 @@ header h1 span{color:#f5b301}
 header p{margin:0;font-size:12px;opacity:.9}
 #loginBtn{position:absolute;right:8px;top:8px;border:0;border-radius:8px;padding:6px 10px;font-size:12px;background:rgba(255,255,255,.22);color:#fff}
 #status{position:absolute;left:10px;top:10px;font-size:12px}
-#warn{display:none;background:#fde0e0;color:#7a1414;padding:10px;font-size:14px;text-align:center}
 nav{display:flex;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);position:sticky;top:0;z-index:5}
 nav button{flex:1;padding:14px 4px;border:0;background:#fff;font-size:15px;color:#555;border-bottom:3px solid transparent}
 nav button.on{color:#0a2a66;font-weight:bold;border-bottom-color:#f5b301}
@@ -25,6 +24,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 .btn{width:100%;padding:14px;margin-top:14px;font-size:17px;font-weight:bold;border:0;border-radius:12px;background:linear-gradient(135deg,#0a2a66,#1f5fd6);color:#fff}
 .btn.green{background:linear-gradient(135deg,#1b7a34,#2e9e4d)}
 .btn.red{background:linear-gradient(135deg,#a31f1f,#d33)}
+.btn.gray{background:#8a93a6}
 .btn:disabled{opacity:.6}
 .ok{background:#d9f5df;border:1.5px solid #2e9e4d;padding:14px;border-radius:12px;font-size:17px;font-weight:bold;color:#14532d}
 .bad{background:#fde0e0;border:1.5px solid #d33;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;color:#7a1414}
@@ -32,6 +32,14 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 .res{margin-top:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e6e9f0;padding:9px 0;font-size:15px}
 .small{padding:7px 12px;border:0;border-radius:8px;background:#fde0e0;color:#a31f1f;font-size:14px}
+.seg{display:flex;gap:8px}
+.seg label{flex:1}
+.segfare{margin-top:10px;padding:10px;border-radius:10px;background:#fff8e1;border:1.5px solid #f5b301;text-align:center;font-size:15px}
+.fr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.fr span{flex:1}
+.fr input{width:110px;margin:0;padding:8px}
+#loginModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px}
+#loginErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
 
 /* সিট প্ল্যান */
 .counts{display:flex;gap:8px;margin-top:12px;text-align:center;font-size:13px}
@@ -88,12 +96,23 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 <body>
 <header>
 <span id="status">⚪</span>
-<button id="loginBtn" onclick="login()">🔒 লগইন</button>
+<button id="loginBtn" onclick="loginBtn()">🔒 লগইন</button>
 <div style="font-size:30px">🚌</div>
 <h1>ভিআইপি <span>ট্রাভেলস</span></h1>
 <p id="roleTxt">দর্শক</p>
 </header>
-<div id="warn"></div>
+
+<div id="loginModal">
+ <div class="card" style="width:100%;max-width:360px">
+  <b>স্টাফ লগইন</b>
+  <label>ইমেইল<input id="lemail" type="email" autocomplete="username"></label>
+  <label>পাসওয়ার্ড<input id="lpass" type="password" autocomplete="current-password"></label>
+  <div id="loginErr"></div>
+  <button class="btn" id="loginGo" onclick="doLogin()">লগইন</button>
+  <button class="btn gray" onclick="closeLogin()">বাতিল</button>
+ </div>
+</div>
+
 <nav>
 <button id="n1" class="on" onclick="show(1)">💺 সিট প্ল্যান</button>
 <button id="n2" onclick="show(2)">🔍 টিকিট চেক</button>
@@ -103,6 +122,11 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 <section id="s1" class="on">
  <div class="card">
   <label>ট্রিপ বেছে নিন<select id="tripSel" onchange="changeTrip()"></select></label>
+  <div class="seg">
+   <label>কোথা থেকে<select id="fromSel" onchange="segChange()"></select></label>
+   <label>কোথায়<select id="toSel" onchange="segChange()"></select></label>
+  </div>
+  <div class="segfare">প্রতি সিট ভাড়া: <b><span id="segFare">0</span> টাকা</b></div>
   <div class="counts">
    <div>মোট<b id="cTotal">0</b></div>
    <div class="cb">বুকড<b id="cBooked">0</b></div>
@@ -133,9 +157,13 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
  <div id="adminBox" style="display:none">
   <div class="card">
    <b>নতুন রুট</b>
-   <label>রুট (এভাবে লিখুন: নওগাঁ - সিলেট)<input id="rname"></label>
-   <label>ভাড়া (প্রতি সিট, টাকা)<input id="rfare" type="number"></label>
-   <button class="btn green" onclick="addRoute()">রুট যোগ করুন</button>
+   <label>স্টপগুলো ক্রমানুযায়ী, কমা দিয়ে লিখুন<input id="rStops" placeholder="ঢাকা, নওগাঁ, মান্দা"></label>
+   <button class="btn" onclick="makeFareInputs()">ভাড়ার ঘর তৈরি করুন</button>
+   <div id="fareBox"></div>
+   <div id="rSaveBox" style="display:none">
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rRev" checked style="width:20px;margin:0">উল্টো দিকের রুটও বানান</label>
+    <button class="btn green" onclick="saveRoute()">রুট সেভ করুন</button>
+   </div>
    <div id="routeList" style="margin-top:10px"></div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -151,61 +179,113 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 </section>
 
 <script>
+var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
-var PINS={sup:"5555",counter:"1111",admin:"9999"}; // ← পিনগুলো নিজের মতো বদলে নাও
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-var role="view",routes={},trips={},seats={},routeKeys=[],tripKeys=[];
-var curTrip="",picked=[],seatES=null,curCheck="";
+var role="view",email="",idToken="",refreshTok="";
+var routes={},trips={},seats={},routeKeys=[],tripKeys=[];
+var curTrip="",curFrom=0,curTo=1,picked=[],curCheck="";
+var es={r:null,t:null,s:null};
+var pendingStops=[];
 DB=DB.replace(/\/+$/,"");
-try{role=sessionStorage.getItem("role")||"view"}catch(e){}
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function err(){alert("নেটওয়ার্কে সমস্যা, আবার চেষ্টা করুন")}
+function err(){alert("নেটওয়ার্কে সমস্যা বা অনুমতি নেই, আবার চেষ্টা করুন")}
 function canSell(){return role=="counter"||role=="admin"}
 function canMark(){return role!="view"}
 function setStatus(ok){$("status").textContent=ok?"🟢 লাইভ":"🔴 অফলাইন"}
+function keyOf(e){return String(e).toLowerCase().replace(/\./g,",")}
+function fareFor(t,a,b){return (t&&t.fares&&t.fares[a+"-"+b])||0}
 
-function api(path,method,body){
- return fetch(DB+"/"+path+".json",{method:method||"GET",cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)})
- .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
+/* ---------- ডাটাবেস সংযোগ ---------- */
+function url(path){return DB+"/"+path+".json"+(idToken?"?auth="+encodeURIComponent(idToken):"")}
+async function api(path,method,body,retry){
+ var r=await fetch(url(path),{method:method||"GET",cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
+ if(r.status===401&&refreshTok&&!retry){await refreshToken();return api(path,method,body,true)}
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ return r.json();
 }
-// ডাটাবেসে কিছু বদলালেই নতুন তথ্য নামিয়ে আনে (লাইভ আপডেট)
 function listen(path,cb){
- var s=new EventSource(DB+"/"+path+".json"),t=null;
+ var s=new EventSource(url(path)),t=null;
  function go(){api(path).then(function(d){setStatus(true);cb(d)}).catch(function(){setStatus(false)})}
  function ev(){clearTimeout(t);t=setTimeout(go,120)}
  s.addEventListener("put",ev);
  s.addEventListener("patch",ev);
+ s.addEventListener("auth_revoked",function(){if(refreshTok)refreshToken().catch(function(){})});
  s.onerror=function(){setStatus(false)};
  return s;
 }
-
-function show(n){
- for(var i=1;i<=3;i++){
-  $("s"+i).className=(i==n)?"on":"";
-  $("n"+i).className=(i==n)?"on":"";
- }
+function closeAll(){
+ for(var k in es){if(es[k]){es[k].close();es[k]=null}}
+}
+function restartListeners(){
+ closeAll();
+ es.r=listen("routes",function(d){routes=d||{};drawRoutes()});
+ es.t=listen("trips",function(d){trips=d||{};drawTrips()});
+ watchSeats();
 }
 
-function login(){
- if(role!="view"){role="view"}
- else{
-  var p=prompt("পিন দিন");
-  if(p===null)return;
-  if(p===PINS.admin)role="admin";
-  else if(p===PINS.counter)role="counter";
-  else if(p===PINS.sup)role="sup";
-  else{alert("ভুল পিন");return}
+/* ---------- লগইন ---------- */
+function jwtEmail(t){
+ try{
+  var p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  while(p.length%4)p+="=";
+  return (JSON.parse(decodeURIComponent(escape(atob(p)))).email||"").toLowerCase();
+ }catch(e){return ""}
+}
+async function refreshToken(quiet){
+ var r=await fetch("https://securetoken.googleapis.com/v1/token?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(refreshTok)});
+ var d=await r.json();
+ if(!r.ok||!d.id_token){logout();throw new Error("auth")}
+ idToken=d.id_token;refreshTok=d.refresh_token;
+ try{localStorage.setItem("rt",refreshTok)}catch(e){}
+ if(!quiet)restartListeners();
+}
+async function loadRole(){
+ var r=await api("roles/"+keyOf(email));
+ role=(r==="admin"||r==="counter"||r==="sup")?r:"view";
+ return role!="view";
+}
+function loginBtn(){
+ if(role!="view"){logout();return}
+ $("loginErr").textContent="";
+ $("loginModal").style.display="flex";
+}
+function closeLogin(){$("loginModal").style.display="none"}
+async function doLogin(){
+ var em=$("lemail").value.trim(),pw=$("lpass").value,msg="";
+ if(!em||!pw){$("loginErr").textContent="ইমেইল ও পাসওয়ার্ড দিন";return}
+ $("loginGo").disabled=true;$("loginErr").textContent="";
+ try{
+  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
+  var d=await r.json();
+  if(!r.ok){
+   var c=(d.error&&d.error.message)||"";
+   msg=c.indexOf("TOO_MANY")>=0?"অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন":c.indexOf("DISABLED")>=0?"এই অ্যাকাউন্ট বন্ধ করা আছে":"ইমেইল বা পাসওয়ার্ড ভুল";
+   throw new Error("x");
+  }
+  idToken=d.idToken;refreshTok=d.refreshToken;email=(d.email||em).toLowerCase();
+  var ok=await loadRole();
+  if(!ok){msg="এই অ্যাকাউন্টের কোনো ভূমিকা দেওয়া হয়নি, অ্যাডমিনকে জানান";logout();throw new Error("x")}
+  try{localStorage.setItem("rt",refreshTok)}catch(e){}
+  $("lpass").value="";
+  closeLogin();picked=[];applyRole();restartListeners();
+ }catch(e){
+  $("loginErr").textContent=msg||"নেটওয়ার্কে সমস্যা, আবার চেষ্টা করুন";
  }
- try{sessionStorage.setItem("role",role)}catch(e){}
- picked=[];
+ $("loginGo").disabled=false;
+}
+function logout(){
+ idToken="";refreshTok="";email="";role="view";picked=[];
+ try{localStorage.removeItem("rt")}catch(e){}
  applyRole();
+ restartListeners();
 }
 function applyRole(){
  var names={view:"দর্শক (শুধু দেখা)",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"সুপার অ্যাডমিন"};
- $("roleTxt").textContent=names[role];
+ $("roleTxt").textContent=names[role]+(email?" · "+email:"");
  $("loginBtn").textContent=role=="view"?"🔒 লগইন":"🚪 লগআউট";
  $("n3").style.display=role=="admin"?"":"none";
  $("adminBox").style.display=role=="admin"?"block":"none";
@@ -214,6 +294,12 @@ function applyRole(){
  if(role!="admin"&&$("s3").className=="on")show(1);
  drawPlan();
 }
+function show(n){
+ for(var i=1;i<=3;i++){
+  $("s"+i).className=(i==n)?"on":"";
+  $("n"+i).className=(i==n)?"on":"";
+ }
+}
 
 /* ---------- রুট ও ট্রিপ ---------- */
 function drawRoutes(){
@@ -221,8 +307,8 @@ function drawRoutes(){
  var o="",h="";
  routeKeys.forEach(function(id,i){
   var r=routes[id];
-  o+='<option value="'+i+'">'+esc(r.n)+' — '+esc(r.f)+' টাকা</option>';
-  h+='<div class="row"><span>'+esc(r.n)+' — <b>'+esc(r.f)+' টাকা</b></span><button class="small" onclick="delRoute('+i+')">মুছুন</button></div>';
+  o+='<option value="'+i+'">'+esc(r.n)+'</option>';
+  h+='<div class="row"><span>'+esc(r.n)+'</span><button class="small" onclick="delRoute('+i+')">মুছুন</button></div>';
  });
  $("tRoute").innerHTML=o;
  $("routeList").innerHTML=h||"কোনো রুট নেই";
@@ -238,25 +324,51 @@ function drawTrips(){
  if(!trips[curTrip]){
   curTrip=tripKeys.length?tripKeys[tripKeys.length-1]:"";
   picked=[];
+  resetSeg();
   watchSeats();
  }
  $("tripSel").innerHTML=o;
  $("tripSel").value=String(tripKeys.indexOf(curTrip));
  $("tripList").innerHTML=h||"কোনো ট্রিপ নেই";
+ drawSeg();
  drawPlan();
 }
 function changeTrip(){
  curTrip=tripKeys[+$("tripSel").value]||"";
  picked=[];
+ resetSeg();
  watchSeats();
+ drawSeg();
+ drawPlan();
+}
+function resetSeg(){
+ var t=trips[curTrip];
+ curFrom=0;
+ curTo=(t&&t.stops)?t.stops.length-1:1;
+}
+function drawSeg(){
+ var t=trips[curTrip],st=(t&&t.stops)||[],f="",o="",i,j;
+ for(i=0;i<st.length-1;i++)f+='<option value="'+i+'"'+(i==curFrom?' selected':'')+'>'+esc(st[i])+'</option>';
+ for(j=curFrom+1;j<st.length;j++)o+='<option value="'+j+'"'+(j==curTo?' selected':'')+'>'+esc(st[j])+'</option>';
+ $("fromSel").innerHTML=f;
+ $("toSel").innerHTML=o;
+ $("segFare").textContent=t?fareFor(t,curFrom,curTo):0;
+}
+function segChange(){
+ var t=trips[curTrip],n=(t&&t.stops)?t.stops.length:2;
+ curFrom=+$("fromSel").value;
+ curTo=+$("toSel").value;
+ if(curTo<=curFrom||curTo>=n)curTo=n-1;
+ picked=[];
+ drawSeg();
  drawPlan();
 }
 function watchSeats(){
- if(seatES){seatES.close();seatES=null}
+ if(es.s){es.s.close();es.s=null}
  seats={};
- if(!curTrip||DB.indexOf("YOUR-PROJECT")>=0)return;
+ if(!curTrip)return;
  var p="seats/"+curTrip;
- seatES=listen(p,function(d){
+ es.s=listen(p,function(d){
   if(p!=="seats/"+curTrip)return;
   seats=d||{};
   drawPlan();
@@ -264,9 +376,19 @@ function watchSeats(){
 }
 
 /* ---------- সিট প্ল্যান ---------- */
+// নির্বাচিত অংশে সিটের অবস্থা: free / booked / block
+function seatState(id){
+ var o=seats[id]||{},res={st:"free",no:""};
+ for(var s=curFrom;s<curTo;s++){
+  var v=o["s"+s];
+  if(v==="BLOCK")return {st:"block",no:""};
+  if(v){res.st="booked";res.no=v}
+ }
+ return res;
+}
 function drawPlan(){
  var t=trips[curTrip],box=$("plan");
- picked=picked.filter(function(s){return !seats[s]});
+ picked=picked.filter(function(s){return seatState(s).st=="free"});
  if(!t){
   box.innerHTML='<div style="text-align:center;padding:20px;color:#667">কোনো ট্রিপ নেই</div>';
   $("cTotal").textContent=0;$("cBooked").textContent=0;$("cFree").textContent=0;
@@ -279,9 +401,9 @@ function drawPlan(){
   h+='<div class="srow">';
   for(var c=1;c<=4;c++){
    if(c==3)h+='<div class="aisle"></div>';
-   var id=LET.charAt(r)+c,v=seats[id],cls="seat";
-   if(v==="BLOCK"){cls+=" block";blocked++}
-   else if(v){cls+=" booked";booked++}
+   var id=LET.charAt(r)+c,st=seatState(id).st,cls="seat";
+   if(st=="block"){cls+=" block";blocked++}
+   else if(st=="booked"){cls+=" booked";booked++}
    else if(picked.indexOf(id)>=0)cls+=" pick";
    h+='<button class="'+cls+'" onclick="seatTap(\''+id+'\')">'+id+'</button>';
   }
@@ -295,14 +417,14 @@ function drawPlan(){
  drawPicked();
 }
 function drawPicked(){
- var t=trips[curTrip],f=t?t.fare:0;
+ var t=trips[curTrip],f=t?fareFor(t,curFrom,curTo):0;
  $("pickedTxt").innerHTML=picked.length
   ?'সিট: <b>'+picked.join(", ")+'</b><br>ভাড়া: '+esc(f)+' × '+picked.length+' = <b>'+(f*picked.length)+' টাকা</b>'
   :'ওপরের প্ল্যান থেকে ফাঁকা (সবুজ) সিটে ট্যাপ করে সিট বাছুন';
 }
 function seatTap(id){
- var v=seats[id];
- if(!v){
+ var x=seatState(id);
+ if(x.st=="free"){
   if(canSell()){
    var i=picked.indexOf(id);
    if(i>=0)picked.splice(i,1);else picked.push(id);
@@ -310,17 +432,25 @@ function seatTap(id){
   }
   return;
  }
- if(v==="BLOCK"){
-  if(role=="admin"&&confirm(id+" সিটের বন্ধ খুলে দেবেন?"))api("seats/"+curTrip+"/"+id,"PUT",null).catch(err);
+ if(x.st=="block"){
+  if(role=="admin"&&confirm(id+" সিটের বন্ধ খুলে দেবেন?"))unblock(id);
   return;
  }
  if(role=="view")return;
- showInfo(v);
+ showInfo(x.no);
+}
+async function unblock(id){
+ try{
+  var o=seats[id]||{};
+  for(var s=curFrom;s<curTo;s++){
+   if(o["s"+s]==="BLOCK")await api("seats/"+curTrip+"/"+id+"/s"+s,"PUT",null);
+  }
+ }catch(e){err()}
 }
 function showInfo(no){
  api("tickets/"+no).then(function(t){
   if(!t){alert("টিকিটের তথ্য পাওয়া যায়নি");return}
-  var m="টিকিট: "+t.no+"\nনাম: "+t.name+"\nফোন: "+t.phone+"\nসিট: "+[].concat(t.seats||[]).join(", ")+"\nভাড়া: "+t.fare+" টাকা";
+  var m="টিকিট: "+t.no+"\nনাম: "+t.name+"\nফোন: "+t.phone+"\nযাত্রা: "+t.from+" → "+t.to+"\nসিট: "+[].concat(t.seats||[]).join(", ")+"\nভাড়া: "+t.fare+" টাকা";
   if(role=="admin"){if(confirm(m+"\n\nএই টিকিট বাতিল করে সিট ফাঁকা করবেন?"))cancelTicket(t)}
   else alert(m);
  }).catch(err);
@@ -329,8 +459,10 @@ async function cancelTicket(t){
  try{
   var ss=[].concat(t.seats||[]);
   for(var i=0;i<ss.length;i++){
-   var p="seats/"+t.trip+"/"+ss[i];
-   if((await api(p))===t.no)await api(p,"PUT",null);
+   for(var g=t.fromIdx;g<t.toIdx;g++){
+    var p="seats/"+t.trip+"/"+ss[i]+"/s"+g;
+    if((await api(p))===t.no)await api(p,"PUT",null);
+   }
   }
   await api("tickets/"+t.no+"/cancelled","PUT",true);
  }catch(e){err()}
@@ -339,8 +471,10 @@ async function blockPicked(){
  if(!picked.length){alert("আগে সিট বাছুন");return}
  try{
   for(var i=0;i<picked.length;i++){
-   var p="seats/"+curTrip+"/"+picked[i];
-   if(!(await api(p)))await api(p,"PUT","BLOCK");
+   for(var g=curFrom;g<curTo;g++){
+    var p="seats/"+curTrip+"/"+picked[i]+"/s"+g;
+    if(!(await api(p)))await api(p,"PUT","BLOCK");
+   }
   }
   picked=[];
  }catch(e){err()}
@@ -359,10 +493,7 @@ function barsHTML(no){
  return h;
 }
 function ticketHTML(t,printable){
- var p=String(t.dest||"").split(" - "),from=p.length>1?p[0]:"",to=p.length>1?p.slice(1).join(" - "):t.dest;
- var route=from
-  ?'<div><small>থেকে</small><b>'+esc(from)+'</b></div><div class="arrow">➜</div><div><small>গন্তব্য</small><b>'+esc(to)+'</b></div>'
-  :'<div><small>গন্তব্য</small><b>'+esc(to)+'</b></div>';
+ var route='<div><small>থেকে</small><b>'+esc(t.from||"")+'</b></div><div class="arrow">➜</div><div><small>গন্তব্য</small><b>'+esc(t.to||"")+'</b></div>';
  var sl=[].concat(t.seats||[]).join(", ");
  return '<div class="ticket"'+(printable?' id="ticketBox"':'')+'>'+
  '<div class="tk-top"><div class="tk-brand">🚌 '+COMPANY_A+'<span>'+COMPANY_B+'</span></div><div class="tk-sub">বাস টিকিট</div></div>'+
@@ -387,43 +518,51 @@ async function sell(){
  if(!t){alert("আগে ট্রিপ বেছে নিন");return}
  if(!picked.length){alert("সিট বাছাই করুন");return}
  if(!name||!phone){alert("যাত্রীর নাম আর ফোন দিন");return}
- var b=$("sellBtn"),got=[],no="";
- b.disabled=true;b.textContent="অপেক্ষা করুন...";
+ var a=curFrom,b=curTo,unit=fareFor(t,a,b);
+ if(!unit){alert("এই অংশের ভাড়া সেট করা নেই");return}
+ var btn=$("sellBtn"),written=[],no="",list=picked.slice();
+ btn.disabled=true;btn.textContent="অপেক্ষা করুন...";
  try{
   for(var k=0;k<5&&!no;k++){
    var c="BT-"+(100000+Math.floor(Math.random()*900000));
    if(!(await api("tickets/"+c)))no=c;
   }
   if(!no)throw new Error("no");
-  for(var i=0;i<picked.length;i++){
-   var s=picked[i],p="seats/"+curTrip+"/"+s;
-   if(await api(p))throw new Error("taken "+s);
-   await api(p,"PUT",no);
-   if((await api(p))!==no)throw new Error("taken "+s);
-   got.push(s);
+  var paths=[];
+  list.forEach(function(s){for(var g=a;g<b;g++)paths.push({seat:s,p:"seats/"+curTrip+"/"+s+"/s"+g})});
+  var i;
+  for(i=0;i<paths.length;i++){
+   if(await api(paths[i].p))throw new Error("taken "+paths[i].seat);
   }
-  var tk={no:no,name:name,phone:phone,trip:curTrip,dest:t.route,bus:t.bus||"",depart:t.depart||"",
-   seats:got,fare:t.fare*got.length,time:new Date().toLocaleString("bn-BD"),used:false,cancelled:false};
+  for(i=0;i<paths.length;i++){
+   await api(paths[i].p,"PUT",no);
+   written.push(paths[i].p);
+   if((await api(paths[i].p))!==no)throw new Error("taken "+paths[i].seat);
+  }
+  var tk={no:no,name:name,phone:phone,trip:curTrip,from:t.stops[a],to:t.stops[b],fromIdx:a,toIdx:b,
+   bus:t.bus||"",depart:t.depart||"",seats:list,fare:unit*list.length,
+   time:new Date().toLocaleString("bn-BD"),used:false,cancelled:false,by:email};
   await api("tickets/"+no,"PUT",tk);
   picked=[];
   $("pname").value="";$("pphone").value="";
   $("ticketArea").innerHTML=ticketHTML(tk,true)+'<button class="btn green" onclick="window.print()">🖨️ প্রিন্ট করুন</button>';
   $("ticketArea").scrollIntoView({behavior:"smooth"});
  }catch(e){
-  for(var j=0;j<got.length;j++){
-   try{var q="seats/"+curTrip+"/"+got[j];if((await api(q))===no)await api(q,"PUT",null)}catch(x){}
+  for(var j=0;j<written.length;j++){
+   try{if((await api(written[j]))===no)await api(written[j],"PUT",null)}catch(x){}
   }
   var m=String(e.message);
   if(m.indexOf("taken")==0)alert("দুঃখিত, "+m.slice(6)+" সিটটি এইমাত্র অন্য কাউন্টার বুক করেছে। অন্য সিট বাছুন।");
   else err();
  }
- b.disabled=false;b.textContent="টিকিট তৈরি করুন";
+ btn.disabled=false;btn.textContent="টিকিট তৈরি করুন";
  drawPlan();
 }
 
 /* ---------- টিকিট চেক ---------- */
 function checkTicket(){
  var no=$("cno").value.trim().toUpperCase(),box=$("checkResult");
+ if(role=="view"){box.innerHTML='<div class="warnbox">টিকিট চেক করতে স্টাফ লগইন করুন</div>';return}
  if(/^\d+$/.test(no))no="BT-"+no;
  if(!/^BT-\d+$/.test(no)){box.innerHTML='<div class="bad">টিকিট নাম্বার ঠিকমতো লিখুন (যেমন BT-123456)</div>';return}
  box.textContent="খোঁজা হচ্ছে...";
@@ -443,11 +582,42 @@ function markUsed(){
  api("tickets/"+curCheck+"/used","PUT",true).then(checkTicket).catch(err);
 }
 
-/* ---------- অ্যাডমিন ---------- */
-function addRoute(){
- var n=$("rname").value.trim(),f=parseInt($("rfare").value,10);
- if(!n||!f){alert("রুট আর ভাড়া দিন");return}
- api("routes/r"+Date.now(),"PUT",{n:n,f:f}).then(function(){$("rname").value="";$("rfare").value=""}).catch(err);
+/* ---------- অ্যাডমিন: রুট ---------- */
+function makeFareInputs(){
+ var st=$("rStops").value.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean);
+ if(st.length<2){alert("কমপক্ষে দুটো স্টপ লিখুন");return}
+ pendingStops=st;
+ var h="";
+ for(var i=0;i<st.length;i++){
+  for(var j=i+1;j<st.length;j++){
+   h+='<div class="fr"><span>'+esc(st[i])+' → '+esc(st[j])+'</span><input type="number" id="f_'+i+'_'+j+'" placeholder="টাকা"></div>';
+  }
+ }
+ $("fareBox").innerHTML=h;
+ $("rSaveBox").style.display="block";
+}
+function saveRoute(){
+ var st=pendingStops,n=st.length,fares={},i,j;
+ if(n<2){alert("আগে ভাড়ার ঘর তৈরি করুন");return}
+ for(i=0;i<n;i++){
+  for(j=i+1;j<n;j++){
+   var v=parseInt($("f_"+i+"_"+j).value,10);
+   if(!v||v<1){alert(st[i]+" → "+st[j]+" এর ভাড়া দিন");return}
+   fares[i+"-"+j]=v;
+  }
+ }
+ var id=Date.now();
+ var jobs=[api("routes/r"+id,"PUT",{n:st.join(" → "),stops:st,fares:fares})];
+ if($("rRev").checked){
+  var rs=st.slice().reverse(),rf={};
+  for(i=0;i<n;i++){
+   for(j=i+1;j<n;j++){rf[(n-1-j)+"-"+(n-1-i)]=fares[i+"-"+j]}
+  }
+  jobs.push(api("routes/r"+id+"b","PUT",{n:rs.join(" → "),stops:rs,fares:rf}));
+ }
+ Promise.all(jobs).then(function(){
+  $("rStops").value="";$("fareBox").innerHTML="";$("rSaveBox").style.display="none";pendingStops=[];
+ }).catch(err);
 }
 function delRoute(i){
  if(confirm("রুটটি মুছবেন?"))api("routes/"+routeKeys[i],"PUT",null).catch(err);
@@ -457,7 +627,7 @@ function addTrip(){
  if(!r){alert("আগে একটি রুট যোগ করুন");return}
  var rows=parseInt($("tRows").value,10)||10;
  if(rows<1)rows=1;if(rows>26)rows=26;
- var t={route:r.n,fare:r.f,bus:$("tBus").value.trim(),depart:$("tDepart").value.trim(),rows:rows};
+ var t={route:r.n,stops:r.stops,fares:r.fares,bus:$("tBus").value.trim(),depart:$("tDepart").value.trim(),rows:rows};
  api("trips/t"+Date.now(),"PUT",t).then(function(){$("tBus").value="";$("tDepart").value=""}).catch(err);
 }
 function delTrip(i){
@@ -467,18 +637,25 @@ function delTrip(i){
 }
 
 /* ---------- শুরু ---------- */
-function init(){
+async function init(){
  applyRole();
- if(DB.indexOf("YOUR-PROJECT")>=0){
-  var w=$("warn");
-  w.style.display="block";
-  w.textContent="⚠️ কোডের শুরুর DB লাইনে ডাটাবেসের লিংক বসানো হয়নি";
-  return;
+ try{
+  var rt=null;
+  try{rt=localStorage.getItem("rt")}catch(e){}
+  if(rt){
+   refreshTok=rt;
+   await refreshToken(true);
+   email=jwtEmail(idToken);
+   if(!(await loadRole()))logout();
+  }
+ }catch(e){
+  idToken="";refreshTok="";email="";role="view";
  }
- listen("routes",function(d){routes=d||{};drawRoutes()});
- listen("trips",function(d){trips=d||{};drawTrips()});
+ applyRole();
+ restartListeners();
+ setInterval(function(){if(refreshTok)refreshToken().catch(function(){})},45*60*1000);
 }
 init();
 </script>
 </body>
-  </html>
+ </html>

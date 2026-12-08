@@ -108,13 +108,14 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 
 <div id="loginModal">
  <div class="card" style="width:100%;max-width:360px">
-  <b id="mTitle">লগইন</b>
+  <b id="mTitle">ফোন নম্বর দিয়ে ঢুকুন</b>
   <label id="nameWrap" style="display:none">আপনার নাম<input id="lname" autocomplete="name"></label>
   <label>ফোন নম্বর<input id="lemail" type="tel" autocomplete="username" placeholder="01XXXXXXXXX"></label>
-  <label>পাসওয়ার্ড<input id="lpass" type="password" autocomplete="current-password"></label>
+  <label id="passWrap" style="display:none">পাসওয়ার্ড<input id="lpass" type="password" autocomplete="current-password"></label>
   <div id="loginErr"></div>
-  <button class="btn" id="loginGo" onclick="doLogin()">লগইন</button>
-  <button class="btn green" id="modeBtn" onclick="setMode()">নতুন অ্যাকাউন্ট খুলুন</button>
+  <button class="btn" id="loginGo" onclick="doLogin()">ঢুকুন</button>
+  <button class="btn green" id="modeBtn" onclick="setMode()">স্টাফ লগইন (পাসওয়ার্ড দিয়ে)</button>
+  <button class="btn green" id="signBtn" onclick="setMode('signup')" style="display:none">স্টাফ নতুন অ্যাকাউন্ট খুলুন</button>
   <button class="btn gray" onclick="closeLogin()">বাতিল</button>
  </div>
 </div>
@@ -142,14 +143,14 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
   <div class="legend"><i class="seat"></i>ফাঁকা <i class="seat booked"></i>বুকড <i class="seat block"></i>বন্ধ <i class="seat pick"></i>নির্বাচিত</div>
   <div id="plan"></div>
  </div>
- <div id="saleBox" class="card" style="display:none;margin-top:14px">
+ <div id="saleBox" class="card" style="margin-top:14px">
   <div id="pickedTxt"></div>
   <label>যাত্রীর নাম<input id="pname"></label>
-  <label>ফোন নাম্বার<input id="pphone" type="tel"></label>
+  <label>ফোন নাম্বার<input id="pphone" type="tel" placeholder="01XXXXXXXXX"></label>
   <button class="btn" id="sellBtn" onclick="sell()">টিকিট তৈরি করুন</button>
   <button class="btn red" id="blockBtn" onclick="blockPicked()" style="display:none">নির্বাচিত সিট বন্ধ করুন</button>
  </div>
- <div id="guestHint" class="hint" style="display:none">টিকিট কাটতে লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন</div>
+ <div id="guestHint" class="hint" style="display:none">লগইন ছাড়াই টিকিট কাটা যাবে: সিট বাছুন, নাম ও ফোন নম্বর দিন। এই ফোন নম্বর দিয়ে পরে লগইন করে নিজের টিকিট দেখা যাবে।</div>
  <div id="ticketArea"></div>
 </section>
 
@@ -196,7 +197,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
   </div>
   <div class="card" style="margin-top:14px">
    <b>স্টাফ নিয়োগ</b>
-   <div class="hint">আগে ওই ব্যক্তিকে ওয়েবসাইটে নিজের ফোন নম্বর দিয়ে অ্যাকাউন্ট খুলতে বলুন, তারপর এখানে ভূমিকা দিন</div>
+   <div class="hint">আগে ওই ব্যক্তিকে ওয়েবসাইটে (স্টাফ লগইন → স্টাফ নতুন অ্যাকাউন্ট) নিজের ফোন নম্বর ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলতে বলুন, তারপর এখানে ভূমিকা দিন</div>
    <label>ফোন নম্বর<input id="sPhone" type="tel" placeholder="01XXXXXXXXX"></label>
    <label>ভূমিকা<select id="sRole"><option value="counter">কাউন্টার</option><option value="sup">সুপারভাইজার</option><option value="admin">অ্যাডমিন</option><option value="customer">কাস্টমার (ভূমিকা সরান)</option></select></label>
    <button class="btn green" onclick="setStaff()">সেভ করুন</button>
@@ -210,7 +211,8 @@ var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var DOM="@vip.travel";
-var role="view",email="",uid="",idToken="",refreshTok="",authMode="login";
+var PW_KEY="vip#";
+var role="view",email="",uid="",idToken="",refreshTok="",authMode="cust";
 var routes={},trips={},seats={},routeKeys=[],tripKeys=[];
 var curTrip="",curFrom=0,curTo=1,picked=[],curCheck="";
 var es={r:null,t:null,s:null};
@@ -221,7 +223,7 @@ DB=DB.replace(/\/+$/,"");
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function err(){alert("নেটওয়ার্কে সমস্যা বা অনুমতি নেই, আবার চেষ্টা করুন")}
-function canSell(){return role=="counter"||role=="admin"||role=="customer"}
+function canSell(){return true}
 function canMark(){return role=="counter"||role=="admin"||role=="sup"}
 function setStatus(ok){$("status").textContent=ok?"🟢 লাইভ":"🔴 অফলাইন"}
 function keyOf(e){return String(e).toLowerCase().replace(/\./g,",")}
@@ -234,6 +236,7 @@ function normId(s){
  if(s.charAt(0)!="0")s="0"+s;
  return /^01\d{9}$/.test(s)?s+DOM:"";
 }
+function isPhoneId(id){return !!id&&id.slice(-DOM.length)==DOM}
 function dispId(e){return String(e).replace(DOM,"")}
 function fareFor(t,a,b){return (t&&t.fares&&t.fares[a+"-"+b])||0}
 // যে অংশের ভাড়া দেওয়া আছে শুধু সেগুলোই টিকিট কাটা যাবে
@@ -298,41 +301,75 @@ async function loadRole(){
  try{r=await api("roles/"+keyOf(email))}catch(e){}
  role=(r==="admin"||r==="counter"||r==="sup")?r:"customer";
 }
+// কাস্টমার: শুধু ফোন নম্বর দিয়ে লগইন, অ্যাকাউন্ট না থাকলে অটো তৈরি
+async function custLogin(id){
+ var pw=PW_KEY+dispId(id);
+ async function call(m){
+  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+m+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:id,password:pw,returnSecureToken:true})});
+  return {ok:r.ok,d:await r.json()};
+ }
+ var res=await call("signInWithPassword");
+ if(!res.ok){
+  var c1=(res.d.error&&res.d.error.message)||"";
+  if(c1.indexOf("TOO_MANY")>=0||c1.indexOf("DISABLED")>=0)throw new Error("net");
+  res=await call("signUp");
+  if(!res.ok){
+   var c2=(res.d.error&&res.d.error.message)||"";
+   if(c2.indexOf("EMAIL_EXISTS")>=0)throw new Error("staff");
+   throw new Error("net");
+  }
+ }
+ var d=res.d;
+ idToken=d.idToken;refreshTok=d.refreshToken;email=(d.email||id).toLowerCase();uid=d.localId||"";
+ await loadRole();
+ if(role!="customer"){logout();throw new Error("staff")}
+ try{localStorage.setItem("rt",refreshTok)}catch(e){}
+}
 function loginBtn(){
  if(role!="view"){logout();return}
  $("loginErr").textContent="";
- setMode(authMode);
+ setMode("cust");
  $("loginModal").style.display="flex";
 }
 function closeLogin(){$("loginModal").style.display="none"}
 function setMode(m){
- authMode=(typeof m=="string")?m:(authMode=="login"?"signup":"login");
- var su=authMode=="signup";
- $("mTitle").textContent=su?"নতুন কাস্টমার অ্যাকাউন্ট":"লগইন";
+ authMode=(typeof m=="string")?m:(authMode=="cust"?"login":"cust");
+ var su=authMode=="signup",cu=authMode=="cust";
+ $("mTitle").textContent=cu?"ফোন নম্বর দিয়ে ঢুকুন":su?"নতুন স্টাফ অ্যাকাউন্ট":"স্টাফ লগইন";
  $("nameWrap").style.display=su?"block":"none";
- $("loginGo").textContent=su?"অ্যাকাউন্ট খুলুন":"লগইন";
- $("modeBtn").textContent=su?"আগেই অ্যাকাউন্ট আছে? লগইন":"নতুন অ্যাকাউন্ট খুলুন";
+ $("passWrap").style.display=cu?"none":"block";
+ $("signBtn").style.display=authMode=="login"?"block":"none";
+ $("loginGo").textContent=cu?"ঢুকুন":su?"অ্যাকাউন্ট খুলুন":"লগইন";
+ $("modeBtn").textContent=cu?"স্টাফ লগইন (পাসওয়ার্ড দিয়ে)":"শুধু ফোন নম্বর দিয়ে ঢুকুন";
  $("lpass").autocomplete=su?"new-password":"current-password";
  $("loginErr").textContent="";
 }
 async function doLogin(){
- var id=normId($("lemail").value),pw=$("lpass").value,nm=$("lname").value.trim(),su=authMode=="signup",msg="";
- if(!id){$("loginErr").textContent="সঠিক ফোন নম্বর দিন (01XXXXXXXXX)";return}
- if(!pw){$("loginErr").textContent="পাসওয়ার্ড দিন";return}
+ var id=normId($("lemail").value),pw=$("lpass").value,nm=$("lname").value.trim(),su=authMode=="signup",cu=authMode=="cust",msg="";
+ if(!id||(cu&&!isPhoneId(id))){$("loginErr").textContent="সঠিক ফোন নম্বর দিন (01XXXXXXXXX)";return}
+ if(!cu&&!pw){$("loginErr").textContent="পাসওয়ার্ড দিন";return}
  if(su&&!nm){$("loginErr").textContent="আপনার নাম লিখুন";return}
  if(su&&pw.length<6){$("loginErr").textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে";return}
  $("loginGo").disabled=true;$("loginErr").textContent="";
  try{
-  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+(su?"signUp":"signInWithPassword")+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:id,password:pw,returnSecureToken:true})});
-  var d=await r.json();
-  if(!r.ok){
-   var c=(d.error&&d.error.message)||"";
-   msg=c.indexOf("EMAIL_EXISTS")>=0?"এই নম্বরে অ্যাকাউন্ট আগেই আছে, লগইন করুন":c.indexOf("WEAK")>=0?"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে":c.indexOf("TOO_MANY")>=0?"অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন":c.indexOf("DISABLED")>=0?"এই অ্যাকাউন্ট বন্ধ করা আছে":"ফোন নম্বর বা পাসওয়ার্ড ভুল";
-   throw new Error("x");
+  if(cu){
+   try{await custLogin(id)}
+   catch(e){
+    msg=e.message=="staff"?"এই নম্বরটি স্টাফের। স্টাফ লগইন বাটন চেপে পাসওয়ার্ড দিয়ে ঢুকুন":"নেটওয়ার্কে সমস্যা, আবার চেষ্টা করুন";
+    throw new Error("x");
+   }
+  }else{
+   var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+(su?"signUp":"signInWithPassword")+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:id,password:pw,returnSecureToken:true})});
+   var d=await r.json();
+   if(!r.ok){
+    var c=(d.error&&d.error.message)||"";
+    msg=c.indexOf("EMAIL_EXISTS")>=0?"এই নম্বরে অ্যাকাউন্ট আগেই আছে, লগইন করুন":c.indexOf("WEAK")>=0?"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে":c.indexOf("TOO_MANY")>=0?"অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন":c.indexOf("DISABLED")>=0?"এই অ্যাকাউন্ট বন্ধ করা আছে":"ফোন নম্বর বা পাসওয়ার্ড ভুল";
+    throw new Error("x");
+   }
+   idToken=d.idToken;refreshTok=d.refreshToken;email=(d.email||id).toLowerCase();uid=d.localId||"";
+   await loadRole();
+   try{localStorage.setItem("rt",refreshTok);if(su)localStorage.setItem("pn",nm)}catch(e){}
   }
-  idToken=d.idToken;refreshTok=d.refreshToken;email=(d.email||id).toLowerCase();uid=d.localId||"";
-  await loadRole();
-  try{localStorage.setItem("rt",refreshTok);if(su)localStorage.setItem("pn",nm)}catch(e){}
   $("lpass").value="";
   closeLogin();picked=[];applyRole();restartListeners();
  }catch(e){
@@ -348,13 +385,13 @@ function logout(){
  restartListeners();
 }
 function applyRole(){
- var names={view:"দর্শক (শুধু দেখা)",customer:"কাস্টমার",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"সুপার অ্যাডমিন"};
+ var names={view:"দর্শক",customer:"কাস্টমার",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"সুপার অ্যাডমিন"};
  $("roleTxt").textContent=names[role]+(email?" · "+dispId(email):"");
- $("loginBtn").textContent=role=="view"?"🔒 লগইন / সাইনআপ":"🚪 লগআউট";
+ $("loginBtn").textContent=role=="view"?"🔒 লগইন":"🚪 লগআউট";
  $("n3").style.display=role=="admin"?"":"none";
  $("n4").style.display=role=="view"?"none":"";
  $("adminBox").style.display=role=="admin"?"block":"none";
- $("saleBox").style.display=canSell()?"block":"none";
+ $("saleBox").style.display="block";
  $("guestHint").style.display=role=="view"?"block":"none";
  $("blockBtn").style.display=role=="admin"?"block":"none";
  if(role=="customer"){
@@ -507,11 +544,9 @@ function drawPicked(){
 function seatTap(id){
  var x=seatState(id);
  if(x.st=="free"){
-  if(canSell()){
-   var i=picked.indexOf(id);
-   if(i>=0)picked.splice(i,1);else picked.push(id);
-   drawPlan();
-  }else if(role=="view")loginBtn();
+  var i=picked.indexOf(id);
+  if(i>=0)picked.splice(i,1);else picked.push(id);
+  drawPlan();
   return;
  }
  if(x.st=="block"){
@@ -597,7 +632,6 @@ function ticketHTML(t,printable){
 }
 async function sell(){
  var t=trips[curTrip],name=$("pname").value.trim(),phone=$("pphone").value.trim();
- if(!canSell()){loginBtn();return}
  if(!t){alert("আগে ট্রিপ বেছে নিন");return}
  if(!picked.length){alert("সিট বাছাই করুন");return}
  if(!name||!phone){alert("যাত্রীর নাম আর ফোন দিন");return}
@@ -606,6 +640,14 @@ async function sell(){
  var btn=$("sellBtn"),written=[],no="",list=picked.slice();
  btn.disabled=true;btn.textContent="অপেক্ষা করুন...";
  try{
+  // লগইন না থাকলে ফোন নম্বর দিয়ে অটো অ্যাকাউন্ট
+  if(!idToken){
+   var pid=normId(phone);
+   if(!isPhoneId(pid))throw new Error("badphone");
+   await custLogin(pid);
+   try{localStorage.setItem("pn",name)}catch(x){}
+   applyRole();
+  }
   for(var k=0;k<5&&!no;k++){
    var c="BT-"+(100000+Math.floor(Math.random()*900000));
    if(!(await api("tickets/"+c)))no=c;
@@ -636,6 +678,8 @@ async function sell(){
   }
   var m=String(e.message);
   if(m.indexOf("taken")==0)alert("দুঃখিত, "+m.slice(6)+" সিটটি এইমাত্র অন্য কেউ বুক করেছে। অন্য সিট বাছুন।");
+  else if(m=="badphone")alert("সঠিক ফোন নম্বর দিন (01XXXXXXXXX)");
+  else if(m=="staff")alert("এই নম্বরটি স্টাফের। অন্য নম্বর দিন, অথবা ওপরের লগইন বাটন থেকে স্টাফ লগইন করুন");
   else err();
  }
  btn.disabled=false;btn.textContent="টিকিট তৈরি করুন";
@@ -645,7 +689,7 @@ async function sell(){
 /* ---------- টিকিট চেক ---------- */
 function checkTicket(){
  var no=$("cno").value.trim().toUpperCase(),box=$("checkResult");
- if(role=="view"){box.innerHTML='<div class="warnbox">টিকিট চেক করতে লগইন করুন</div>';return}
+ if(role=="view"){box.innerHTML='<div class="warnbox">টিকিট চেক করতে ওপরে লগইন চাপুন এবং ফোন নম্বর দিয়ে ঢুকুন</div>';return}
  if(/^\d+$/.test(no))no="BT-"+no;
  if(!/^BT-\d+$/.test(no)){box.innerHTML='<div class="bad">টিকিট নাম্বার ঠিকমতো লিখুন (যেমন BT-123456)</div>';return}
  box.textContent="খোঁজা হচ্ছে...";
@@ -826,4 +870,4 @@ async function init(){
 init();
 </script>
 </body>
-</html>
+ </html>

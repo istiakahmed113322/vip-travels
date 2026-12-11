@@ -4,88 +4,95 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ভিআইপি ট্রাভেলস - সিট প্ল্যান ও টিকিট</title>
+<meta name="theme-color" content="#14284b">
 <link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--rani:#d81b78;--rani2:#b0125f;--pink:#fde7f1;--pink2:#ffd0e5;--bg:#fff3f8;--red:#d90429;--line:#f2c3da;--ink:#2a1020}
+:root{--rani:#1f3a5f;--rani2:#14284b;--pink:#f5eedb;--pink2:#e8d9b0;--bg:#f7f3ea;--red:#9b1c31;--line:#d9cdb0;--ink:#1c1c28;--gold:#c9a227;--gold2:#e6c35c}
 *{box-sizing:border-box}
-body{font-family:sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:90px}
-header{background:linear-gradient(135deg,var(--rani2),var(--rani) 55%,#f0539b);color:#fff;padding:16px 14px 18px;text-align:center;border-bottom:5px solid var(--red);position:relative}
-header h1{margin:6px 0 2px;font-size:24px}
-header h1 span{color:#ffd6e8}
-header p{margin:0;font-size:12px;opacity:.95}
-.hlogo{width:78px;height:78px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#loginBtn{position:absolute;right:8px;top:8px;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:6px 10px;font-size:12px;background:rgba(255,255,255,.2);color:#fff}
-#status{position:absolute;left:10px;top:10px;font-size:12px}
-nav{display:flex;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);position:sticky;top:0;z-index:5}
-nav button{flex:1;padding:14px 2px;border:0;background:#fff;font-size:13px;color:#6b3a52;border-bottom:3px solid transparent}
-nav button.on{color:var(--rani);font-weight:bold;border-bottom-color:var(--red)}
+body{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{background:linear-gradient(135deg,#0f1f3d,#1f3a5f 60%,#2c4f7c);color:#fff;padding:16px 14px 18px;text-align:center;border-bottom:4px solid var(--gold);position:relative}
+header h1{margin:6px 0 2px;font-size:24px;letter-spacing:.5px}
+header h1 span{color:var(--gold2)}
+header p{margin:0;font-size:12px;color:#e9dfc0}
+.hlogo{width:78px;height:78px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.4);animation:glow 3s ease-in-out infinite}
+#loginBtn{position:absolute;right:8px;top:8px;border:1px solid var(--gold2);border-radius:8px;padding:6px 10px;font-size:12px;background:rgba(201,162,39,.18);color:#fff;font-family:inherit}
+#status{position:absolute;left:10px;top:10px;font-size:12px;animation:blink 2s infinite}
+nav{display:flex;background:#fff;box-shadow:0 2px 8px rgba(20,40,75,.15);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:14px 2px;border:0;background:#fff;font-size:13px;color:#6a6149;border-bottom:3px solid transparent;font-family:inherit}
+nav button.on{color:var(--rani2);font-weight:bold;border-bottom-color:var(--gold)}
+nav button .ic{display:inline-block;font-style:normal;transition:transform .2s}
+nav button.on .ic{animation:bob 1.6s ease-in-out infinite}
+nav button:active .ic{transform:scale(1.3)}
 section{display:none;padding:14px}
 section.on{display:block}
-.card{background:#fff;border-radius:16px;padding:16px;border:1px solid var(--line);box-shadow:0 2px 8px rgba(216,27,120,.08)}
-label{display:block;margin-top:12px;font-size:14px;font-weight:bold;color:#5a2040}
-input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:#fffafc}
-input:focus,select:focus{outline:none;border-color:var(--rani)}
-.btn{width:100%;padding:14px;margin-top:14px;font-size:17px;font-weight:bold;border:0;border-radius:12px;background:linear-gradient(135deg,var(--rani2),var(--rani));color:#fff}
-.btn.green{background:linear-gradient(135deg,#1b7a34,#2e9e4d)}
-.btn.red{background:linear-gradient(135deg,#a80320,var(--red))}
+.card{background:#fff;border-radius:16px;padding:16px;border:1px solid var(--line);box-shadow:0 2px 12px rgba(20,40,75,.08)}
+label{display:block;margin-top:12px;font-size:14px;font-weight:bold;color:#3a3526}
+input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;background:#fffdf8;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+.btn{width:100%;padding:14px;margin-top:14px;font-size:17px;font-weight:bold;border:0;border-radius:12px;background:linear-gradient(135deg,#14284b,#2c4f7c);color:#fff;font-family:inherit;transition:transform .15s,box-shadow .15s;box-shadow:0 3px 8px rgba(20,40,75,.25)}
+.btn:active{transform:scale(.98)}
+.btn.green{background:linear-gradient(135deg,#1b5e3a,#2e8b57)}
+.btn.red{background:linear-gradient(135deg,#7a1424,#9b1c31)}
 .btn.gray{background:#8a93a6}
 .btn:disabled{opacity:.6}
 .ok{background:#d9f5df;border:1.5px solid #2e9e4d;padding:14px;border-radius:12px;font-size:17px;font-weight:bold;color:#14532d}
 .bad{background:#fde0e0;border:1.5px solid #d33;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;color:#7a1414}
 .warnbox{background:#fff3cd;border:1.5px solid #f5b301;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;color:#664d03}
 .res{margin-top:14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #f6dbe8;padding:9px 0;font-size:15px}
-.row small{display:block;color:#7a5a6a;font-size:12px;margin-top:3px}
-.small{padding:7px 12px;border:0;border-radius:8px;background:#ffe1e1;color:#a31f1f;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eadfc4;padding:9px 0;font-size:15px}
+.row small{display:block;color:#7a7058;font-size:12px;margin-top:3px}
+.small{padding:7px 12px;border:0;border-radius:8px;background:#ffe1e1;color:#a31f1f;font-size:14px;font-family:inherit}
 .small.ed{background:var(--pink2);color:var(--rani2);margin-right:6px}
 .small.gr{background:#d9f5df;color:#14532d;margin-right:6px}
 .bt{display:flex;flex-shrink:0}
 .seg{display:flex;gap:8px}
 .seg label{flex:1}
-.segfare{margin-top:10px;padding:10px;border-radius:10px;background:var(--pink);border:1.5px solid var(--rani);text-align:center;font-size:15px}
+.segfare{margin-top:10px;padding:10px;border-radius:10px;background:var(--pink);border:1.5px solid var(--gold);text-align:center;font-size:15px}
 .fr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
 .fr span{flex:1}
 .fr input{width:110px;margin:0;padding:8px}
-.hint{margin-top:10px;font-size:13px;color:var(--rani2);background:var(--pink);border-radius:8px;padding:8px}
+.hint{margin-top:10px;font-size:13px;color:var(--rani2);background:var(--pink);border:1px solid var(--gold);border-radius:8px;padding:8px}
 #loginModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #editModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;padding:16px;overflow:auto}
 #editModal .card{margin:auto;width:100%;max-width:360px}
 #loginErr,#etErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
-.paybox{margin-top:14px;padding:12px;border-radius:12px;background:var(--pink);border:1.5px solid var(--rani);font-size:15px;line-height:1.6}
-.badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:bold;margin-left:3px}
+.paybox{margin-top:14px;padding:12px;border-radius:12px;background:var(--pink);border:1.5px solid var(--gold);font-size:15px;line-height:1.6}
+.badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:bold;margin-left:3px;animation:pulse 1.4s infinite}
 
 /* সাপোর্ট বাটন */
-#supBtn{position:fixed;right:16px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--rani2),var(--rani));color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25}
+#supBtn{position:fixed;right:16px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14284b;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25;animation:ring 2.4s infinite}
 #supPanel{display:none;position:fixed;right:16px;bottom:88px;width:min(310px,calc(100% - 32px));max-height:60vh;overflow:auto;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:25;padding:12px}
-#supPanel .sh{font-weight:bold;color:var(--rani2);padding:2px 2px 8px;border-bottom:2px solid var(--red);margin-bottom:6px}
-.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #f6dbe8}
+#supPanel .sh{font-weight:bold;color:var(--rani2);padding:2px 2px 8px;border-bottom:2px solid var(--gold);margin-bottom:6px}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #eadfc4}
 .crow:last-child{border-bottom:0}
 .crow b{display:block;font-size:15px}
-.crow small{color:#7a5a6a;font-size:13px}
-.crow a.call{flex:none;text-decoration:none;background:linear-gradient(135deg,#1b7a34,#2e9e4d);color:#fff;font-weight:bold;font-size:14px;padding:8px 12px;border-radius:20px}
+.crow small{color:#7a7058;font-size:13px}
+.crow a.call{flex:none;text-decoration:none;background:linear-gradient(135deg,#1b5e3a,#2e8b57);color:#fff;font-weight:bold;font-size:14px;padding:8px 12px;border-radius:20px}
 
 /* ট্রিপ সিলেকশন কার্ড */
-.lbl{margin-top:12px;font-size:14px;font-weight:bold;color:#5a2040}
+.lbl{margin-top:12px;font-size:14px;font-weight:bold;color:#3a3526}
 .tlist{max-height:300px;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
-.tc{margin-top:6px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
-.tc.sel{border-color:var(--rani);background:var(--pink);box-shadow:0 0 0 1px var(--rani) inset}
+.tc{margin-top:6px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tc:active{transform:scale(.99)}
+.tc.sel{border-color:var(--gold);background:var(--pink);box-shadow:0 0 0 1px var(--gold) inset}
 .tc-1{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .tc-bus{font-size:14px;font-weight:bold;color:var(--rani2);line-height:1.3}
 .tc-b{flex-shrink:0;padding:1px 8px;border-radius:12px;font-size:11px;font-weight:bold;white-space:nowrap}
 .tc-b.m{background:#fff3cd;color:#664d03;border:1px solid #f5b301}
-.tc-b.n{background:var(--pink2);color:var(--rani2);border:1px solid var(--rani)}
+.tc-b.n{background:var(--pink2);color:var(--rani2);border:1px solid var(--gold)}
 .tc-2{margin-top:2px;font-size:13px;color:var(--ink)}
-.tc-3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:3px;font-size:12px;color:#6b4a5a}
+.tc-3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:3px;font-size:12px;color:#7a7058}
 .tc-3 span{flex:1;line-height:1.35}
-.tc-3 b{flex-shrink:0;color:var(--rani2);font-size:13px;white-space:nowrap;background:var(--pink);border:1px solid var(--rani);border-radius:8px;padding:1px 7px}
-.tc-empty{text-align:center;padding:16px;color:#7a5a6a}
+.tc-3 b{flex-shrink:0;color:var(--rani2);font-size:13px;white-space:nowrap;background:var(--pink);border:1px solid var(--gold);border-radius:8px;padding:1px 7px}
+.tc-empty{text-align:center;padding:16px;color:#7a7058}
 
 /* স্টাফ অনুমোদন */
 .srtabs{display:flex;gap:6px;margin-top:10px}
-.srtabs button{flex:1;padding:9px 2px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:12px;color:#6b3a52}
+.srtabs button{flex:1;padding:9px 2px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:12px;color:#5b5440;font-family:inherit}
 .srtabs button.on{background:var(--rani);color:#fff;border-color:var(--rani);font-weight:bold}
 .sr{border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;font-size:14px}
-.sr small{display:block;color:#7a5a6a;font-size:12px;margin-top:3px}
+.sr small{display:block;color:#7a7058;font-size:12px;margin-top:3px}
 .sr .acts{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .sr .acts select{width:auto;flex:1;min-width:110px;padding:7px;font-size:14px;margin:0}
 .sr .acts .small{margin:0}
@@ -95,37 +102,38 @@ input:focus,select:focus{outline:none;border-color:var(--rani)}
 .counts div{flex:1;background:var(--pink);border-radius:10px;padding:8px}
 .counts b{display:block;font-size:22px}
 .cb b{color:var(--red)}
-.cf b{color:#2e9e4d}
+.cf b{color:#2e8b57}
 .legend{font-size:12px;margin-top:10px;text-align:center}
-.bus2{max-width:330px;margin:14px auto 0;border:2.5px solid var(--red);border-radius:30px 30px 14px 14px;padding:10px 12px 4px;background:#fffafc}
+.bus2{max-width:330px;margin:14px auto 0;border:2.5px solid var(--rani2);border-radius:30px 30px 14px 14px;padding:10px 12px 4px;background:#fffdf8;box-shadow:0 4px 14px rgba(20,40,75,.12)}
 .bus2 svg.cab{width:100%;height:auto;display:block;margin-bottom:8px}
 .srow{display:flex;gap:8px;justify-content:center;margin-bottom:9px}
 .aisle{flex:0 0 28px}
-.seat{flex:1;max-width:58px;height:46px;border-radius:8px;border:2px solid var(--rani);background:#fff;color:var(--rani2);font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:bold;padding:0}
-.seat.booked{background:var(--red);border-color:#8f0220;color:#fff}
+.seat{flex:1;max-width:58px;height:46px;border-radius:8px;border:2px solid var(--rani);background:#fff;color:var(--rani2);font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:bold;padding:0;transition:transform .15s,background .15s}
+.seat:hover{transform:translateY(-2px) scale(1.05)}
+.seat.booked{background:var(--red);border-color:#6d1020;color:#fff}
 .seat.block{background:#9aa5bd;border-color:#6b7488;color:#fff}
-.seat.pick{background:var(--rani);border-color:var(--rani2);color:#fff}
+.seat.pick{background:var(--gold);border-color:#8a6d0f;color:#14284b;animation:pop .25s}
 .legend .seat{display:inline-block;flex:none;max-width:none;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin:0 3px 0 8px;border-width:1px}
 
 /* টিকিট */
-.ticket{margin-top:18px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden}
-.tk-top{background:linear-gradient(135deg,var(--rani2),var(--rani));color:#fff;padding:14px;text-align:center;border-bottom:4px solid var(--red)}
+.ticket{margin-top:18px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden;animation:slide .45s ease}
+.tk-top{background:linear-gradient(135deg,#0f1f3d,#1f3a5f);color:#fff;padding:14px;text-align:center;border-bottom:4px solid var(--gold)}
 .tklogo{width:58px;height:58px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;display:block;margin:0 auto 6px}
 .tk-brand{font-size:22px;font-weight:bold}
-.tk-brand span{color:#ffd6e8}
+.tk-brand span{color:var(--gold2)}
 .tk-sub{font-size:12px;opacity:.9;letter-spacing:2px;margin-top:2px}
 .tk-route{display:flex;align-items:center;justify-content:space-around;padding:16px 8px;background:var(--pink)}
 .tk-route div{text-align:center}
-.tk-route small{display:block;font-size:12px;color:#7a5a6a}
+.tk-route small{display:block;font-size:12px;color:#7a7058}
 .tk-route b{font-size:22px;color:var(--rani2)}
-.tk-route .arrow{font-size:26px;color:var(--red)}
+.tk-route .arrow{font-size:26px;color:var(--gold);animation:nudge 1.4s ease-in-out infinite}
 .tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:14px}
-.tk-grid small{display:block;font-size:11px;color:#8a6a7a}
+.tk-grid small{display:block;font-size:11px;color:#7a7058}
 .tk-grid b{font-size:15px}
 .tk-grid .full{grid-column:1/3}
-.tk-fare{background:var(--pink);border:1.5px solid var(--rani);border-radius:10px;padding:8px 12px;text-align:center}
+.tk-fare{background:var(--pink);border:1.5px solid var(--gold);border-radius:10px;padding:8px 12px;text-align:center}
 .tk-fare b{font-size:22px;color:var(--rani2)}
-.tk-cut{position:relative;height:0;border-top:2px dashed #c79ab0;margin:8px 0}
+.tk-cut{position:relative;height:0;border-top:2px dashed #b9a97c;margin:8px 0}
 .tk-cut i{position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .tk-cut .l{left:-11px}
 .tk-cut .r{right:-11px}
@@ -133,7 +141,17 @@ input:focus,select:focus{outline:none;border-color:var(--rani)}
 .tk-no{font-size:24px;font-weight:bold;letter-spacing:3px;color:var(--rani2)}
 .bars{display:flex;justify-content:center;height:46px;margin:10px 0 6px}
 .bars i{display:block;background:#111;margin-right:2px;height:100%}
-.tk-note{font-size:12px;color:#7a5a6a}
+.tk-note{font-size:12px;color:#7a7058}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-6deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 6px rgba(201,162,39,.4)}50%{box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(230,195,92,.9)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(201,162,39,.7)}70%{box-shadow:0 0 0 16px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes slide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
 @media print{
  body *{visibility:hidden}
  #ticketBox,#ticketBox *{visibility:visible}
@@ -183,11 +201,11 @@ input:focus,select:focus{outline:none;border-color:var(--rani)}
 </div>
 
 <nav>
-<button id="n1" class="on" onclick="show(1)">💺 সিট প্ল্যান</button>
-<button id="n2" onclick="show(2)">🔍 টিকিট চেক</button>
-<button id="n4" onclick="show(4)" style="display:none">📋 টিকিট</button>
-<button id="n5" onclick="show(5)" style="display:none">💳 অর্ডার</button>
-<button id="n3" onclick="show(3)">⚙️ অ্যাডমিন<span id="pendBadge" class="badge" style="display:none"></span></button>
+<button id="n1" class="on" onclick="show(1)"><i class="ic">💺</i> সিট প্ল্যান</button>
+<button id="n2" onclick="show(2)"><i class="ic">🔍</i> টিকিট চেক</button>
+<button id="n4" onclick="show(4)" style="display:none"><i class="ic">🎫</i> টিকিট</button>
+<button id="n5" onclick="show(5)" style="display:none"><i class="ic">💳</i> অর্ডার</button>
+<button id="n3" onclick="show(3)"><i class="ic">⚙️</i> অ্যাডমিন<span id="pendBadge" class="badge" style="display:none"></span></button>
 </nav>
 
 <section id="s1" class="on">
@@ -311,8 +329,8 @@ var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
 // ====== ছবির সেটিং (গিটহাবে এই নামে ছবি আপলোড করুন) ======
-var QR_IMG="qr.png";      // আপনার বাংলা কিউআরের ছবি
-var LOGO_IMG="logo.png";  // আপনার লোগো
+var QR_IMG="qr.png";
+var LOGO_IMG="logo.png";
 var PAY_NOTE="ছবিটি ডাউনলোড করুন। তারপর বিকাশ/নগদ/রকেট বা ব্যাংক অ্যাপে কিউআর স্ক্যান থেকে গ্যালারির ছবি বেছে নিয়ে টাকা পাঠান। শেষে নিচে TrxID দিন।";
 // ============================================================
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -381,9 +399,8 @@ function drawBQR(amt){
  var H=top+qh+240,ctx=cv.getContext("2d");
  cv.width=W;cv.height=H;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
- // উপরের হেডার
- ctx.fillStyle="#d81b78";ctx.fillRect(0,0,W,120);
- ctx.fillStyle="#d90429";ctx.fillRect(0,120,W,6);
+ ctx.fillStyle="#14284b";ctx.fillRect(0,0,W,120);
+ ctx.fillStyle="#c9a227";ctx.fillRect(0,120,W,6);
  var tx=W/2;ctx.textAlign="center";
  if(logoOk){
   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(75,60,50,0,Math.PI*2);ctx.fill();
@@ -392,24 +409,22 @@ function drawBQR(amt){
  }
  ctx.fillStyle="#fff";
  ctx.font="bold 40px sans-serif";ctx.fillText(COMPANY_A+COMPANY_B,tx,62);
+ ctx.fillStyle="#e6c35c";
  ctx.font="22px sans-serif";ctx.fillText("বাংলা কিউআর পেমেন্ট",tx,98);
- // কিউআর ছবি
  if(qrOk){
   ctx.drawImage(qrImg,(W-qw)/2,top,qw,qh);
  }else{
-  ctx.fillStyle="#b0125f";ctx.font="24px sans-serif";
+  ctx.fillStyle="#14284b";ctx.font="24px sans-serif";
   ctx.fillText("কিউআর ছবি যোগ করা হয়নি",W/2,top+100);
  }
- // টাকার অংশ
  var y=top+qh+55;
- ctx.fillStyle="#2a1020";ctx.font="28px sans-serif";
+ ctx.fillStyle="#1c1c28";ctx.font="28px sans-serif";
  ctx.fillText("পাঠাতে হবে",W/2,y);
- ctx.fillStyle="#b0125f";ctx.font="bold 66px sans-serif";
+ ctx.fillStyle="#14284b";ctx.font="bold 66px sans-serif";
  ctx.fillText(amt?(amt+" টাকা"):"আগে সিট বাছুন",W/2,y+80);
- ctx.fillStyle="#7a5a6a";ctx.font="22px sans-serif";
+ ctx.fillStyle="#7a7058";ctx.font="22px sans-serif";
  ctx.fillText("টাকা পাঠিয়ে TrxID ওয়েবসাইটে দিন",W/2,y+130);
- // বর্ডার
- ctx.strokeStyle="#f2c3da";ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4);
+ ctx.strokeStyle="#c9a227";ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4);
 }
 function downloadBQR(){
  if(!lastAmt){alert("আগে সিট বাছুন");return}
@@ -471,7 +486,7 @@ function drawContacts(){
   h+='<div class="crow"><div><b>'+esc(c.n)+'</b><small>'+esc(c.p)+'</small></div><a class="call" href="tel:'+esc(tel)+'">📞 কল</a></div>';
   a+='<div class="row"><span>'+esc(c.n)+'<small>'+esc(c.p)+'</small></span><span class="bt"><button class="small ed" onclick="editContact('+i+')">বদলান</button><button class="small" onclick="delContact('+i+')">মুছুন</button></span></div>';
  });
- $("supList").innerHTML=h||'<div style="padding:10px 2px;color:#7a5a6a;font-size:14px">কোনো নম্বর যোগ করা হয়নি</div>';
+ $("supList").innerHTML=h||'<div style="padding:10px 2px;color:#7a7058;font-size:14px">কোনো নম্বর যোগ করা হয়নি</div>';
  $("contactList").innerHTML=a||"কোনো নম্বর নেই";
 }
 function addContact(){
@@ -510,13 +525,11 @@ async function refreshToken(quiet){
  try{localStorage.setItem("rt",refreshTok)}catch(e){}
  if(!quiet)restartListeners();
 }
-// স্টাফ ভূমিকা না থাকলে অটোমেটিক কাস্টমার
 async function loadRole(){
  var r=null;
  try{r=await api("roles/"+keyOf(email))}catch(e){}
  role=(r==="admin"||r==="counter"||r==="sup")?r:"customer";
 }
-// স্টাফ অ্যাকাউন্ট অনুমোদনের অবস্থা: "" (অনুরোধ নেই/পুরনো স্টাফ) | pending | approved | rejected
 async function staffStatus(){
  try{
   var o=await api("staffReq/"+keyOf(email));
@@ -524,7 +537,6 @@ async function staffStatus(){
   return o.status=="approved"?"approved":o.status=="rejected"?"rejected":"pending";
  }catch(e){return ""}
 }
-// কাস্টমার: শুধু ফোন নম্বর দিয়ে লগইন (অ্যাকাউন্ট অ্যাডমিন অ্যাপ্রুভ করলে তৈরি হয়)
 async function custLogin(id){
  var pw=PW_KEY+dispId(id);
  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:id,password:pw,returnSecureToken:true})});
@@ -584,7 +596,6 @@ async function doLogin(){
    }
    idToken=d.idToken;refreshTok=d.refreshToken;email=(d.email||id).toLowerCase();uid=d.localId||"";
    if(su){
-    // নতুন স্টাফ: Pending অবস্থায় অনুরোধ জমা, লগইন হবে না
     try{
      await api("staffReq/"+keyOf(email),"PUT",{name:nm,phone:dispId(email),status:"pending",ts:Date.now(),time:new Date().toLocaleString("bn-BD")});
     }catch(e2){
@@ -680,7 +691,6 @@ function drawRoutes(){
  $("tRoute").innerHTML=o;
  $("routeList").innerHTML=h||"কোনো রুট নেই";
 }
-// ছাড়ার সময়ের লেখা থেকে সকাল/রাত ব্যাজ (শুধু প্রদর্শনের জন্য, ডাটা বদলায় না)
 function periodOf(s){
  s=String(s||"");
  if(/সকাল|ভোর/.test(s))return {c:"m",t:"☀️ সকাল"};
@@ -781,14 +791,13 @@ function watchSeats(){
  });
 }/* ---------- সিট প্ল্যান ---------- */
 var CAB='<svg class="cab" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">'+
- '<text x="6" y="80" font-family="Arial" font-weight="bold" font-size="14" fill="#8a1050">DOOR</text>'+
- '<polygon points="100,4 166,4 156,76 110,76" fill="#ffe3ef" stroke="#d81b78" stroke-width="2.5"/>'+
- '<text transform="translate(134,42) rotate(-75)" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="12" fill="#8a1050">ENGINE</text>'+
- '<g transform="translate(246,34)" fill="none" stroke="#8a1050"><circle r="22" stroke-width="5"/><circle r="6" stroke-width="3"/>'+
+ '<text x="6" y="80" font-family="Arial" font-weight="bold" font-size="14" fill="#14284b">DOOR</text>'+
+ '<polygon points="100,4 166,4 156,76 110,76" fill="#f5eedb" stroke="#14284b" stroke-width="2.5"/>'+
+ '<text transform="translate(134,42) rotate(-75)" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="12" fill="#14284b">ENGINE</text>'+
+ '<g transform="translate(246,34)" fill="none" stroke="#14284b"><circle r="22" stroke-width="5"/><circle r="6" stroke-width="3"/>'+
  '<line x1="-22" y1="0" x2="-6" y2="0" stroke-width="4"/><line x1="6" y1="0" x2="22" y2="0" stroke-width="4"/><line x1="0" y1="6" x2="0" y2="22" stroke-width="4"/></g>'+
- '<rect x="214" y="64" width="64" height="22" rx="2" fill="none" stroke="#8a1050" stroke-width="1.5"/>'+
- '<text x="246" y="80" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#8a1050">DRIVER</text></svg>';
-// নির্বাচিত অংশে সিটের অবস্থা: free / booked / block
+ '<rect x="214" y="64" width="64" height="22" rx="2" fill="none" stroke="#14284b" stroke-width="1.5"/>'+
+ '<text x="246" y="80" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#14284b">DRIVER</text></svg>';
 function seatState(id){
  var o=seats[id]||{},res={st:"free",no:""};
  for(var s=curFrom;s<curTo;s++){
@@ -802,7 +811,7 @@ function drawPlan(){
  var t=trips[curTrip],box=$("plan");
  picked=picked.filter(function(s){return seatState(s).st=="free"});
  if(!t){
-  box.innerHTML='<div style="text-align:center;padding:20px;color:#7a5a6a">কোনো ট্রিপ নেই</div>';
+  box.innerHTML='<div style="text-align:center;padding:20px;color:#7a7058">কোনো ট্রিপ নেই</div>';
   $("cTotal").textContent=0;$("cBooked").textContent=0;$("cFree").textContent=0;
   drawPicked();
   return;
@@ -860,7 +869,6 @@ async function unblock(id){
  }catch(e){err()}
 }
 function showInfo(no){
- // P দিয়ে শুরু হলে সেটা অপেক্ষমাণ অর্ডারের হোল্ড
  if(String(no).charAt(0)=="P"){
   if(role!="admin"){alert("এই সিটের পেমেন্ট যাচাই চলছে (অ্যাপ্রুভের অপেক্ষায়)");return}
   api("orders/"+String(no).slice(1)).then(function(o){
@@ -872,7 +880,11 @@ function showInfo(no){
  api("tickets/"+no).then(function(t){
   if(!t){alert("টিকিটের তথ্য পাওয়া যায়নি");return}
   var m="টিকিট: "+t.no+(t.name?"\nনাম: "+t.name:"")+(t.refNo?"\nটিকিট নং: "+t.refNo:"")+"\nফোন: "+t.phone+"\nযাত্রা: "+t.from+" → "+t.to+"\nসিট: "+lbls(t.seats)+"\nভাড়া: "+t.fare+" টাকা";
-  if(role=="admin"){if(confirm(m+"\n\nএই টিকিট বাতিল করে সিট ফাঁকা করবেন?"))cancelTicket(t)}
+  if(role=="admin"){
+   if(confirm(m+"\n\nOK = এই টিকিট বাতিল করে সিট ফাঁকা করবেন?\nCancel = পরের ধাপে এডিটের অপশন"))cancelTicket(t);
+   else if(confirm("এই টিকিট এডিট করবেন?"))editTicket(t.no);
+  }
+  else if(role=="counter"){if(confirm(m+"\n\nএই টিকিট এডিট করবেন?"))editTicket(t.no)}
   else alert(m);
  }).catch(err);
 }
@@ -916,7 +928,6 @@ function barsHTML(no){
 function ticketHTML(t,printable){
  var route='<div><small>থেকে</small><b>'+esc(t.from||"")+'</b></div><div class="arrow">➜</div><div><small>গন্তব্য</small><b>'+esc(t.to||"")+'</b></div>';
  var sl=lbls(t.seats);
- // নাম ও টিকিট নম্বর ঐচ্ছিক: না থাকলে কিছুই দেখানো হবে না
  var cells="";
  if(t.name)cells+='<div><small>যাত্রী</small><b>'+esc(t.name)+'</b></div>';
  cells+='<div'+(t.name?'':' class="full"')+'><small>ফোন</small><b>'+esc(t.phone)+'</b></div>';
@@ -938,7 +949,6 @@ function ticketHTML(t,printable){
  '<div class="tk-note">ধন্যবাদ, শুভ যাত্রা! টিকিটটি যত্নে রাখুন।</div></div>'+
  '</div>';
 }
-// নতুন টিকিট নম্বর এখন VIP- দিয়ে শুরু
 async function newTicketNo(){
  for(var k=0;k<5;k++){
   var c="VIP-"+(100000+Math.floor(Math.random()*900000));
@@ -946,7 +956,6 @@ async function newTicketNo(){
  }
  throw new Error("no");
 }
-// কাউন্টার/অ্যাডমিন: সরাসরি টিকিট। অন্যরা: পেমেন্টসহ অর্ডার (সিট হোল্ড)
 async function sell(){
  var t=trips[curTrip],name=$("pname").value.trim(),phone=$("pphone").value.trim(),refNo=$("pticket").value.trim();
  if(!t){alert("আগে ট্রিপ বেছে নিন");return}
@@ -1035,7 +1044,6 @@ async function loadOrders(){
   box.innerHTML=h||"কোনো অর্ডার নেই";
  }catch(e){box.innerHTML="";err()}
 }
-// কাস্টমারের অ্যাকাউন্ট তৈরি (না থাকলে) এবং তার uid বের করা
 async function getCustUid(pid,pw){
  async function call(m){
   var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+m+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:pid,password:pw,returnSecureToken:true})});
@@ -1100,7 +1108,6 @@ async function rejectOrder(oid){
 }
 
 /* ---------- টিকিট চেক ---------- */
-// নতুন টিকিট VIP-xxxxxx, পুরনো টিকিট BT-xxxxxx: দুটোই চেক করা যাবে
 async function checkTicket(){
  var raw=$("cno").value.trim().toUpperCase(),box=$("checkResult");
  if(role=="view"){box.innerHTML='<div class="warnbox">টিকিট চেক করতে ওপরে লগইন চাপুন এবং ফোন নম্বর দিয়ে ঢুকুন</div>';return}
@@ -1130,16 +1137,16 @@ async function checkTicket(){
  else h='<div class="ok">✅ টিকিট আসল</div>';
  h+=ticketHTML(t,false);
  if(!t.cancelled&&!t.used&&canMark())h+='<button class="btn green" onclick="markUsed()">ব্যবহৃত হিসেবে চিহ্নিত করুন</button>';
- if(role=="admin")h+='<button class="btn" onclick="editTicket(\''+esc(no)+'\')">✏️ টিকিট এডিট করুন</button>';
+ if(isDirect())h+='<button class="btn" onclick="editTicket(\''+esc(no)+'\')">✏️ টিকিট এডিট করুন</button>';
  box.innerHTML=h;
 }
 function markUsed(){
  api("tickets/"+curCheck+"/used","PUT",true).then(checkTicket).catch(err);
 }
 
-/* ---------- অ্যাডমিন: টিকিট এডিট ---------- */
+/* ---------- সুপার অ্যাডমিন ও কাউন্টার: টিকিট এডিট ---------- */
 async function editTicket(no){
- if(role!="admin")return;
+ if(!isDirect())return;
  try{
   var t=await api("tickets/"+no);
   if(!t){alert("টিকিটের তথ্য পাওয়া যায়নি");return}
@@ -1160,12 +1167,11 @@ function closeEdit(){
  editNo="";
 }
 async function saveTicketEdit(){
- if(role!="admin"||!editNo)return;
+ if(!isDirect()||!editNo)return;
  var ph=$("etPhone").value.trim(),fare=parseInt($("etFare").value,10);
  if(!ph){$("etErr").textContent="ফোন নম্বর দিন";return}
  if(!fare||fare<1){$("etErr").textContent="সঠিক ভাড়া দিন";return}
  var nm=$("etName").value.trim(),rf=$("etRef").value.trim();
- // ফাঁকা রাখলে null পাঠানো হয়, ফলে ডাটাবেজ থেকে ওই তথ্য মুছে যায় ও টিকিটে দেখাবে না
  var d={name:nm||null,refNo:rf||null,phone:ph,bus:$("etBus").value.trim(),depart:$("etDep").value.trim(),fare:fare};
  $("etSave").disabled=true;$("etErr").textContent="";
  try{
@@ -1193,7 +1199,7 @@ async function loadTickets(){
    if(!t.cancelled)sum+=+t.fare||0;
    var st=t.cancelled?"🚫 বাতিল":t.used?"⚠️ ব্যবহৃত":"✅ সক্রিয়";
    var btns='<button class="small ed" onclick="openTk(\''+esc(t.no)+'\')">দেখুন</button>';
-   if(role=="admin")btns+='<button class="small gr" onclick="editTicket(\''+esc(t.no)+'\')">✏️ এডিট</button>';
+   if(isDirect())btns+='<button class="small gr" onclick="editTicket(\''+esc(t.no)+'\')">✏️ এডিট</button>';
    h+='<div class="row"><span><b>'+esc(t.no)+'</b>'+(t.name?' · '+esc(t.name):'')+' ('+esc(t.phone)+')<small>'+esc(t.from)+' → '+esc(t.to)+' · সিট '+esc(lbls(t.seats))+' · '+esc(t.fare)+' টাকা'+(t.refNo?' · টিকিট নং '+esc(t.refNo):'')+'<br>'+esc(t.time||"")+(canMark()?' · কেটেছেন: '+esc(dispId(t.by||"")):'')+' · '+st+'</small></span><span class="bt" style="flex-direction:column;gap:6px">'+btns+'</span></div>';
   });
   $("tkSum").innerHTML=a.length?'মোট টিকিট: <b>'+a.length+'</b> · মোট ভাড়া: <b>'+sum+' টাকা</b>':"";
@@ -1316,11 +1322,10 @@ function drawStaffReq(){
  staffList.sort(function(a,b){return (b.o.ts||0)-(a.o.ts||0)});
  var cnt={pending:0,approved:0,rejected:0};
  staffList.forEach(function(x){cnt[srStatus(x.o)]++});
- // নোটিফিকেশন
  var bd=$("pendBadge");
  if(role=="admin"&&cnt.pending>0){bd.textContent=cnt.pending;bd.style.display="inline-block"}
  else bd.style.display="none";
- $("srNote").innerHTML=cnt.pending?'<div class="warnbox" style="font-size:14px">🔔 '+cnt.pending+' জন নতুন স্টাফ অনুমোদনের অপেক্ষায় আছেন</div>':'<span style="color:#7a5a6a">কোনো নতুন অনুরোধ নেই</span>';
+ $("srNote").innerHTML=cnt.pending?'<div class="warnbox" style="font-size:14px">🔔 '+cnt.pending+' জন নতুন স্টাফ অনুমোদনের অপেক্ষায় আছেন</div>':'<span style="color:#7a7058">কোনো নতুন অনুরোধ নেই</span>';
  $("srTabs").innerHTML=
   '<button class="'+(staffTab=="pending"?"on":"")+'" onclick="setSrTab(\'pending\')">⏳ Pending ('+cnt.pending+')</button>'+
   '<button class="'+(staffTab=="approved"?"on":"")+'" onclick="setSrTab(\'approved\')">✅ Approved ('+cnt.approved+')</button>'+
@@ -1338,7 +1343,7 @@ function drawStaffReq(){
    '<small>'+esc(o.time||"")+(s=="approved"&&o.role?' · ভূমিকা: '+esc(names[o.role]||o.role):'')+'</small>'+
    '<div class="acts">'+acts+'</div></div>';
  });
- $("srList").innerHTML=h||'<div style="margin-top:10px;color:#7a5a6a">এই তালিকায় কেউ নেই</div>';
+ $("srList").innerHTML=h||'<div style="margin-top:10px;color:#7a7058">এই তালিকায় কেউ নেই</div>';
 }
 async function staffAct(i,st){
  var x=staffList[i];if(!x)return;
@@ -1366,7 +1371,6 @@ async function setStaff(){
  if(id==email&&v!="admin"&&!confirm("আপনি নিজের অ্যাডমিন ভূমিকা সরাচ্ছেন। চালিয়ে যাবেন?"))return;
  try{
   await api("roles/"+keyOf(id),"PUT",v=="customer"?null:v);
-  // ভূমিকা দিলে অপেক্ষমাণ অনুরোধও অনুমোদিত ধরা হবে
   if(v!="customer"){
    try{
     var q=await api("staffReq/"+keyOf(id));

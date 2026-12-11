@@ -522,16 +522,19 @@ function toggleSup(){
  var p=$("supPanel");
  p.style.display=p.style.display=="block"?"none":"block";
 }
+// প্যানেলের ভেতরে ক্লিক করলে প্যানেল বন্ধ হবে না
+$("supPanel").addEventListener("click",function(e){e.stopPropagation()});
 document.addEventListener("click",function(e){
  var p=$("supPanel");
- if(p.style.display=="block"&&!p.contains(e.target)&&!$("supBtn").contains(e.target))p.style.display="none";
+ if(p.style.display=="block"&&!$("supBtn").contains(e.target))p.style.display="none";
 });
 function telOf(p){return String(p||"").replace(/[^\d+]/g,"")}
 function ccell(n,p){
  return '<a class="cc" href="tel:'+esc(telOf(p))+'"><b>'+esc(n)+'</b><span>'+esc(p)+'</span></a>';
 }
+// openG: শুরুতে সব গ্রুপ খোলা থাকবে, চাপলে ভাঁজ হবে/খুলবে
 var openG={};
-function toggleGrp(i){openG[i]=!openG[i];drawContacts()}
+function toggleGrp(i){openG[i]=(openG[i]===false);drawContacts()}
 // অ্যাডমিন তালিকার একটা লাইন (sk থাকলে কোডের নম্বর বদলান/মুছুন, del থাকলে যোগ করা নম্বর বদলান/মুছুন, না থাকলে শুধু কল)
 function arow(n,p,del,sk){
  return '<div class="row"><span>'+esc(n)+'<small>'+esc(p)+'</small></span><span class="bt">'+
@@ -545,9 +548,9 @@ function arow(n,p,del,sk){
 function drawContacts(){
  contactKeys=Object.keys(contacts).sort();
  var h="",a="",seen={};
- // ১) স্ট্যাটিক গ্রুপ: সাপোর্ট প্যানেলে ভাঁজ করা (চাপলে খোলে), অ্যাডমিনে সব দেখায়
+ // ১) স্ট্যাটিক গ্রুপ: সাপোর্ট প্যানেলে ভাঁজ করা যায় (শুরুতে খোলা), অ্যাডমিনে সব দেখায়
  STATIC_GROUPS.forEach(function(g,gi){
-  var op=!!openG[gi];
+  var op=openG[gi]!==false;
   h+='<div class="gh" onclick="toggleGrp('+gi+')"><span>'+(op?'▾ ':'▸ ')+esc(g.t)+' ('+(g.items.length+1)+')</span><a href="tel:'+esc(telOf(g.p))+'" onclick="event.stopPropagation()">'+esc(g.p)+'</a></div>';
   if(op)h+='<div class="cgrid">';
   a+='<div class="gh2">'+esc(g.t)+'</div>'+arow(g.t+" (প্রধান)",g.p,null);
@@ -573,7 +576,7 @@ function drawContacts(){
   dyn+=arow(c.n,c.p,i);
  });
  if(extra){
-  var ox=!!openG.x;
+  var ox=openG.x!==false;
   h+='<div class="gh" onclick="toggleGrp(\'x\')"><span>'+(ox?'▾ ':'▸ ')+'অন্যান্য কাউন্টার</span></div>';
   if(ox)h+='<div class="cgrid">'+extra+'</div>';
  }

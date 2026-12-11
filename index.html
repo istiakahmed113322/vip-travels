@@ -345,8 +345,6 @@ var PAY_NOTE="ছবিটি ডাউনলোড করুন। তারপ
 // ============================================================
 
 // ====== কাউন্টারের নম্বর তালিকা (যোগাযোগ বাটনে দেখাবে, প্রতি লাইনে ৩টা) ======
-// ছাপা কাগজের সাথে মিলিয়ে নিন। ভুল থাকলে এখানে নাম/নম্বর ঠিক করুন।
-// নতুন কাউন্টার যোগ করতে ["নাম","নম্বর"] লাইন বাড়ান। নতুন গ্রুপ যোগ করতে {t:"নাম",p:"নম্বর",items:[...]} বাড়ান।
 var COMPLAINT_PHONE="01713-705304";
 var STATIC_GROUPS=[
  {t:"মহাখালী",p:"01355-891394",items:[
@@ -534,10 +532,12 @@ function ccell(n,p){
 }
 var openG={};
 function toggleGrp(i){openG[i]=!openG[i];drawContacts()}
-// অ্যাডমিন তালিকার একটা লাইন (del থাকলে বদলান/মুছুন, না থাকলে শুধু কল)
-function arow(n,p,del){
+// অ্যাডমিন তালিকার একটা লাইন (sk থাকলে কোডের নম্বর বদলান/মুছুন, del থাকলে যোগ করা নম্বর বদলান/মুছুন, না থাকলে শুধু কল)
+function arow(n,p,del,sk){
  return '<div class="row"><span>'+esc(n)+'<small>'+esc(p)+'</small></span><span class="bt">'+
-  (del!=null
+  (sk
+   ?'<button class="small ed" onclick="editStatic(\''+sk+'\')">বদলান</button><button class="small" onclick="delStatic(\''+sk+'\')">মুছুন</button>'
+   :del!=null
    ?'<button class="small ed" onclick="editContact('+del+')">বদলান</button><button class="small" onclick="delContact('+del+')">মুছুন</button>'
    :'<a class="small ed" href="tel:'+esc(telOf(p))+'" style="text-decoration:none">কল</a>')+
   '</span></div>';
@@ -551,12 +551,14 @@ function drawContacts(){
   h+='<div class="gh" onclick="toggleGrp('+gi+')"><span>'+(op?'▾ ':'▸ ')+esc(g.t)+' ('+(g.items.length+1)+')</span><a href="tel:'+esc(telOf(g.p))+'" onclick="event.stopPropagation()">'+esc(g.p)+'</a></div>';
   if(op)h+='<div class="cgrid">';
   a+='<div class="gh2">'+esc(g.t)+'</div>'+arow(g.t+" (প্রধান)",g.p,null);
-  g.items.forEach(function(it){
-   var k=telOf(it[1]);
-   a+=arow(it[0],it[1],null);
+  g.items.forEach(function(it,ii){
+   var sk="s"+gi+"_"+ii,ov=contacts[sk];
+   if(ov&&ov.del)return;
+   var n=(ov&&ov.n)||it[0],p=(ov&&ov.p)||it[1],k=telOf(p);
+   a+=arow(n,p,null,sk);
    if(seen[k])return;
    seen[k]=1;
-   if(op)h+=ccell(it[0],it[1]);
+   if(op)h+=ccell(n,p);
   });
   if(op)h+='</div>';
   seen[telOf(g.p)]=1;
@@ -565,7 +567,7 @@ function drawContacts(){
  var extra="",dyn="";
  contactKeys.forEach(function(id,i){
   var c=contacts[id];
-  if(!c||typeof c!="object")return;
+  if(!c||typeof c!="object"||id.charAt(0)=="s")return;
   var k=telOf(c.p);
   if(!seen[k]){seen[k]=1;extra+=ccell(c.n,c.p)}
   dyn+=arow(c.n,c.p,i);
@@ -597,6 +599,20 @@ function editContact(i){
  n=n.trim();p=p.trim();
  if(!n||!p){alert("নাম আর নম্বর ফাঁকা রাখা যাবে না");return}
  api("contacts/"+id,"PUT",{n:n,p:p}).catch(err);
+}
+// কোডে লেখা নম্বর বদলানো: ডাটাবেসে contacts/s0_1 এর মতো রেকর্ড তৈরি হয়
+function editStatic(sk){
+ var m=sk.slice(1).split("_"),it=STATIC_GROUPS[m[0]].items[m[1]],ov=contacts[sk]||{};
+ var n=prompt("কাউন্টারের নাম",ov.n||it[0]);
+ if(n===null)return;
+ var p=prompt("ফোন নাম্বার",ov.p||it[1]);
+ if(p===null)return;
+ n=n.trim();p=p.trim();
+ if(!n||!p){alert("নাম আর নম্বর ফাঁকা রাখা যাবে না");return}
+ api("contacts/"+sk,"PUT",{n:n,p:p}).catch(err);
+}
+function delStatic(sk){
+ if(confirm("এই নম্বরটি মুছবেন?"))api("contacts/"+sk,"PUT",{del:true}).catch(err);
 }
 function delContact(i){
  if(confirm("এই নম্বরটি মুছবেন?"))api("contacts/"+contactKeys[i],"PUT",null).catch(err);

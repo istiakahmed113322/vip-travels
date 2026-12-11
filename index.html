@@ -46,7 +46,9 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 .fr input{width:110px;margin:0;padding:8px}
 .hint{margin-top:10px;font-size:13px;color:#664d03;background:#fff3cd;border-radius:8px;padding:8px}
 #loginModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px;overflow:auto}
-#loginErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
+#editModal{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:30;padding:16px;overflow:auto}
+#editModal .card{margin:auto;width:100%;max-width:360px}
+#loginErr,#etErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
 .paybox{margin-top:14px;padding:12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b301;font-size:15px;line-height:1.6}
 .badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:#d33;color:#fff;font-size:11px;font-weight:bold;margin-left:3px}
 
@@ -153,6 +155,21 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
  </div>
 </div>
 
+<div id="editModal">
+ <div class="card">
+  <b>✏️ টিকিট এডিট: <span id="etNo"></span></b>
+  <label>যাত্রীর নাম (ঐচ্ছিক)<input id="etName"></label>
+  <label>টিকিট নম্বর (ঐচ্ছিক)<input id="etRef" autocapitalize="characters"></label>
+  <label>ফোন নম্বর<input id="etPhone" type="tel"></label>
+  <label>গাড়ি<input id="etBus"></label>
+  <label>যাত্রার সময়<input id="etDep"></label>
+  <label>ভাড়া (টাকা)<input id="etFare" type="number"></label>
+  <div id="etErr"></div>
+  <button class="btn green" id="etSave" onclick="saveTicketEdit()">পরিবর্তন সেভ করুন</button>
+  <button class="btn gray" onclick="closeEdit()">বাতিল</button>
+ </div>
+</div>
+
 <nav>
 <button id="n1" class="on" onclick="show(1)">💺 সিট প্ল্যান</button>
 <button id="n2" onclick="show(2)">🔍 টিকিট চেক</button>
@@ -200,7 +217,7 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 
 <section id="s2">
  <div class="card">
-  <label>টিকিট নাম্বার<input id="cno" placeholder="যেমন: BT-123456"></label>
+  <label>টিকিট নাম্বার<input id="cno" placeholder="যেমন: VIP-123456"></label>
   <button class="btn" onclick="checkTicket()">চেক করুন</button>
  </div>
  <div id="checkResult" class="res"></div>
@@ -281,7 +298,7 @@ var routes={},trips={},seats={},routeKeys=[],tripKeys=[];
 var curTrip="",curFrom=0,curTo=1,picked=[],curCheck="";
 var es={r:null,t:null,s:null,q:null};
 var pendingStops=[];
-var editRid="",editTid="";
+var editRid="",editTid="",editNo="";
 var ordersData={};
 var staffReqs={},staffList=[],staffTab="pending";
 DB=DB.replace(/\/+$/,"");
@@ -536,6 +553,7 @@ function logout(){
  idToken="";refreshTok="";email="";uid="";role="view";picked=[];ordersData={};staffReqs={};staffList=[];
  try{localStorage.removeItem("rt")}catch(e){}
  $("ticketArea").innerHTML="";$("checkResult").innerHTML="";$("tkList").innerHTML="";$("tkSum").innerHTML="";$("orList").innerHTML="";$("orSum").innerHTML="";
+ closeEdit();
  applyRole();
  restartListeners();
 }
@@ -841,9 +859,10 @@ function ticketHTML(t,printable){
  '<div class="tk-note">ধন্যবাদ, শুভ যাত্রা! টিকিটটি যত্নে রাখুন।</div></div>'+
  '</div>';
 }
+// নতুন টিকিট নম্বর এখন VIP- দিয়ে শুরু
 async function newTicketNo(){
  for(var k=0;k<5;k++){
-  var c="BT-"+(100000+Math.floor(Math.random()*900000));
+  var c="VIP-"+(100000+Math.floor(Math.random()*900000));
   if(!(await api("tickets/"+c)))return c;
  }
  throw new Error("no");
@@ -1002,28 +1021,82 @@ async function rejectOrder(oid){
 }
 
 /* ---------- টিকিট চেক ---------- */
-function checkTicket(){
- var no=$("cno").value.trim().toUpperCase(),box=$("checkResult");
+// নতুন টিকিট VIP-xxxxxx, পুরনো টিকিট BT-xxxxxx: দুটোই চেক করা যাবে
+async function checkTicket(){
+ var raw=$("cno").value.trim().toUpperCase(),box=$("checkResult");
  if(role=="view"){box.innerHTML='<div class="warnbox">টিকিট চেক করতে ওপরে লগইন চাপুন এবং ফোন নম্বর দিয়ে ঢুকুন</div>';return}
- if(/^\d+$/.test(no))no="BT-"+no;
- if(!/^BT-\d+$/.test(no)){box.innerHTML='<div class="bad">টিকিট নাম্বার ঠিকমতো লিখুন (যেমন BT-123456)</div>';return}
+ var cands=[];
+ if(/^\d+$/.test(raw))cands=["VIP-"+raw,"BT-"+raw];
+ else if(/^(VIP|BT)-\d+$/.test(raw))cands=[raw];
+ else{box.innerHTML='<div class="bad">টিকিট নাম্বার ঠিকমতো লিখুন (যেমন VIP-123456)</div>';return}
  box.textContent="খোঁজা হচ্ছে...";
  var mine=role=="customer",nf='<div class="bad">❌ এই নাম্বারে আপনার কোনো টিকিট পাওয়া যায়নি।</div>';
- api("tickets/"+no).then(function(t){
-  curCheck=no;
-  if(mine&&(!t||t.uid!==uid)){box.innerHTML=nf;return}
-  if(!t){box.innerHTML='<div class="bad">❌ এই নাম্বারে কোনো টিকিট পাওয়া যায়নি। টিকিট নকল হতে পারে।</div>';return}
-  var h;
-  if(t.cancelled)h='<div class="bad">🚫 এই টিকিট বাতিল করা হয়েছে</div>';
-  else if(t.used)h='<div class="warnbox">⚠️ টিকিট আসল, কিন্তু আগেই ব্যবহার করা হয়েছে</div>';
-  else h='<div class="ok">✅ টিকিট আসল</div>';
-  h+=ticketHTML(t,false);
-  if(!t.cancelled&&!t.used&&canMark())h+='<button class="btn green" onclick="markUsed()">ব্যবহৃত হিসেবে চিহ্নিত করুন</button>';
-  box.innerHTML=h;
- }).catch(function(){if(mine)box.innerHTML=nf;else{box.innerHTML="";err()}});
+ var t=null,no=cands[0],failed=false;
+ for(var i=0;i<cands.length;i++){
+  try{
+   var x=await api("tickets/"+cands[i]);
+   if(x){t=x;no=cands[i];break}
+  }catch(e){failed=true}
+ }
+ curCheck=no;
+ if(mine&&(!t||t.uid!==uid)){box.innerHTML=nf;return}
+ if(!t){
+  if(failed){box.innerHTML="";err()}
+  else box.innerHTML='<div class="bad">❌ এই নাম্বারে কোনো টিকিট পাওয়া যায়নি। টিকিট নকল হতে পারে।</div>';
+  return;
+ }
+ var h;
+ if(t.cancelled)h='<div class="bad">🚫 এই টিকিট বাতিল করা হয়েছে</div>';
+ else if(t.used)h='<div class="warnbox">⚠️ টিকিট আসল, কিন্তু আগেই ব্যবহার করা হয়েছে</div>';
+ else h='<div class="ok">✅ টিকিট আসল</div>';
+ h+=ticketHTML(t,false);
+ if(!t.cancelled&&!t.used&&canMark())h+='<button class="btn green" onclick="markUsed()">ব্যবহৃত হিসেবে চিহ্নিত করুন</button>';
+ if(role=="admin")h+='<button class="btn" onclick="editTicket(\''+esc(no)+'\')">✏️ টিকিট এডিট করুন</button>';
+ box.innerHTML=h;
 }
 function markUsed(){
  api("tickets/"+curCheck+"/used","PUT",true).then(checkTicket).catch(err);
+}
+
+/* ---------- অ্যাডমিন: টিকিট এডিট ---------- */
+async function editTicket(no){
+ if(role!="admin")return;
+ try{
+  var t=await api("tickets/"+no);
+  if(!t){alert("টিকিটের তথ্য পাওয়া যায়নি");return}
+  editNo=no;
+  $("etNo").textContent=no;
+  $("etName").value=t.name||"";
+  $("etRef").value=t.refNo||"";
+  $("etPhone").value=t.phone||"";
+  $("etBus").value=t.bus||"";
+  $("etDep").value=t.depart||"";
+  $("etFare").value=t.fare||"";
+  $("etErr").textContent="";
+  $("editModal").style.display="block";
+ }catch(e){err()}
+}
+function closeEdit(){
+ $("editModal").style.display="none";
+ editNo="";
+}
+async function saveTicketEdit(){
+ if(role!="admin"||!editNo)return;
+ var ph=$("etPhone").value.trim(),fare=parseInt($("etFare").value,10);
+ if(!ph){$("etErr").textContent="ফোন নম্বর দিন";return}
+ if(!fare||fare<1){$("etErr").textContent="সঠিক ভাড়া দিন";return}
+ var nm=$("etName").value.trim(),rf=$("etRef").value.trim();
+ // ফাঁকা রাখলে null পাঠানো হয়, ফলে ডাটাবেজ থেকে ওই তথ্য মুছে যায় ও টিকিটে দেখাবে না
+ var d={name:nm||null,refNo:rf||null,phone:ph,bus:$("etBus").value.trim(),depart:$("etDep").value.trim(),fare:fare};
+ $("etSave").disabled=true;$("etErr").textContent="";
+ try{
+  await api("tickets/"+editNo,"PATCH",d);
+  var no=editNo;
+  closeEdit();
+  if($("s4").className=="on")loadTickets();
+  if($("s2").className=="on"&&curCheck==no)checkTicket();
+ }catch(e){err()}
+ $("etSave").disabled=false;
 }
 
 /* ---------- টিকিট তালিকা ---------- */
@@ -1040,7 +1113,9 @@ async function loadTickets(){
   a.forEach(function(t){
    if(!t.cancelled)sum+=+t.fare||0;
    var st=t.cancelled?"🚫 বাতিল":t.used?"⚠️ ব্যবহৃত":"✅ সক্রিয়";
-   h+='<div class="row"><span><b>'+esc(t.no)+'</b>'+(t.name?' · '+esc(t.name):'')+' ('+esc(t.phone)+')<small>'+esc(t.from)+' → '+esc(t.to)+' · সিট '+esc([].concat(t.seats||[]).join(", "))+' · '+esc(t.fare)+' টাকা'+(t.refNo?' · টিকিট নং '+esc(t.refNo):'')+'<br>'+esc(t.time||"")+(canMark()?' · কেটেছেন: '+esc(dispId(t.by||"")):'')+' · '+st+'</small></span><span class="bt"><button class="small ed" onclick="openTk(\''+esc(t.no)+'\')">দেখুন</button></span></div>';
+   var btns='<button class="small ed" onclick="openTk(\''+esc(t.no)+'\')">দেখুন</button>';
+   if(role=="admin")btns+='<button class="small gr" onclick="editTicket(\''+esc(t.no)+'\')">✏️ এডিট</button>';
+   h+='<div class="row"><span><b>'+esc(t.no)+'</b>'+(t.name?' · '+esc(t.name):'')+' ('+esc(t.phone)+')<small>'+esc(t.from)+' → '+esc(t.to)+' · সিট '+esc([].concat(t.seats||[]).join(", "))+' · '+esc(t.fare)+' টাকা'+(t.refNo?' · টিকিট নং '+esc(t.refNo):'')+'<br>'+esc(t.time||"")+(canMark()?' · কেটেছেন: '+esc(dispId(t.by||"")):'')+' · '+st+'</small></span><span class="bt" style="flex-direction:column;gap:6px">'+btns+'</span></div>';
   });
   $("tkSum").innerHTML=a.length?'মোট টিকিট: <b>'+a.length+'</b> · মোট ভাড়া: <b>'+sum+' টাকা</b>':"";
   box.innerHTML=h||"কোনো টিকিট নেই। অর্ডার অ্যাপ্রুভ হলে এখানে দেখা যাবে।";

@@ -62,30 +62,35 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 
 /* সাপোর্ট বাটন */
 #supBtn{position:fixed;right:16px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14284b;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25;animation:ring 2.4s infinite}
-#supPanel{display:none;position:fixed;right:16px;bottom:88px;width:min(310px,calc(100% - 32px));max-height:60vh;overflow:auto;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:25;padding:12px}
+#supPanel{display:none;position:fixed;right:10px;bottom:88px;width:min(400px,calc(100% - 20px));max-height:70vh;overflow:auto;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:25;padding:12px}
 #supPanel .sh{font-weight:bold;color:var(--rani2);padding:2px 2px 8px;border-bottom:2px solid var(--gold);margin-bottom:6px}
-.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #eadfc4}
-.crow:last-child{border-bottom:0}
-.crow b{display:block;font-size:15px}
-.crow small{color:#7a7058;font-size:13px}
-.crow a.call{flex:none;text-decoration:none;background:linear-gradient(135deg,#1b5e3a,#2e8b57);color:#fff;font-weight:bold;font-size:14px;padding:8px 12px;border-radius:20px}
+/* কাউন্টার নম্বর ছক (প্রতি লাইনে ৩টা) */
+.gh{display:block;text-decoration:none;margin-top:10px;padding:7px 8px;border-radius:8px;background:var(--rani);color:#fff;font-weight:bold;font-size:14px;text-align:center;border-bottom:3px solid var(--gold)}
+.gh small{display:block;font-size:13px;color:var(--gold2);margin-top:1px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.cc{display:block;text-decoration:none;border:1.5px solid var(--line);border-radius:8px;padding:6px 3px;text-align:center;background:#fffdf8;color:var(--ink);min-width:0}
+.cc b{display:block;font-size:12px;color:var(--red);line-height:1.25;word-break:break-word}
+.cc span{display:block;font-size:11px;color:var(--rani2);margin-top:3px;word-break:break-all}
+.cc:active{background:var(--pink)}
+.comp{display:block;margin-top:12px;padding:10px;border-radius:10px;background:var(--rani);color:#fff;text-align:center;text-decoration:none;font-weight:bold;font-size:14px;border-bottom:3px solid var(--gold)}
 
-/* ট্রিপ সিলেকশন কার্ড */
+/* ট্রিপ সিলেকশন কার্ড (ছোট করা) */
 .lbl{margin-top:12px;font-size:14px;font-weight:bold;color:#3a3526}
-.tlist{max-height:300px;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
-.tc{margin-top:6px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tlist{max-height:140px;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
+.tc{margin-top:5px;padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tc:first-child{margin-top:0}
 .tc:active{transform:scale(.99)}
 .tc.sel{border-color:var(--gold);background:var(--pink);box-shadow:0 0 0 1px var(--gold) inset}
 .tc-1{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.tc-bus{font-size:14px;font-weight:bold;color:var(--rani2);line-height:1.3}
-.tc-b{flex-shrink:0;padding:1px 8px;border-radius:12px;font-size:11px;font-weight:bold;white-space:nowrap}
+.tc-bus{font-size:13px;font-weight:bold;color:var(--rani2);line-height:1.25}
+.tc-b{flex-shrink:0;padding:0 7px;border-radius:12px;font-size:10px;font-weight:bold;white-space:nowrap}
 .tc-b.m{background:#fff3cd;color:#664d03;border:1px solid #f5b301}
 .tc-b.n{background:var(--pink2);color:var(--rani2);border:1px solid var(--gold)}
-.tc-2{margin-top:2px;font-size:13px;color:var(--ink)}
-.tc-3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:3px;font-size:12px;color:#7a7058}
-.tc-3 span{flex:1;line-height:1.35}
-.tc-3 b{flex-shrink:0;color:var(--rani2);font-size:13px;white-space:nowrap;background:var(--pink);border:1px solid var(--gold);border-radius:8px;padding:1px 7px}
-.tc-empty{text-align:center;padding:16px;color:#7a7058}
+.tc-2{margin-top:1px;font-size:12px;color:var(--ink)}
+.tc-3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:1px;font-size:11px;color:#7a7058}
+.tc-3 span{flex:1;line-height:1.3}
+.tc-3 b{flex-shrink:0;color:var(--rani2);font-size:12px;white-space:nowrap;background:var(--pink);border:1px solid var(--gold);border-radius:8px;padding:0 6px}
+.tc-empty{text-align:center;padding:12px;color:#7a7058}
 
 /* স্টাফ অনুমোদন */
 .srtabs{display:flex;gap:6px;margin-top:10px}
@@ -333,6 +338,48 @@ var QR_IMG="qr.png";
 var LOGO_IMG="logo.png";
 var PAY_NOTE="ছবিটি ডাউনলোড করুন। তারপর বিকাশ/নগদ/রকেট বা ব্যাংক অ্যাপে কিউআর স্ক্যান থেকে গ্যালারির ছবি বেছে নিয়ে টাকা পাঠান। শেষে নিচে TrxID দিন।";
 // ============================================================
+
+// ====== কাউন্টারের নম্বর তালিকা (যোগাযোগ বাটনে দেখাবে, প্রতি লাইনে ৩টা) ======
+// ছাপা কাগজের সাথে মিলিয়ে নিন। ভুল থাকলে এখানে নাম/নম্বর ঠিক করুন।
+// নতুন কাউন্টার যোগ করতে ["নাম","নম্বর"] লাইন বাড়ান। নতুন গ্রুপ যোগ করতে {t:"নাম",p:"নম্বর",items:[...]} বাড়ান।
+var COMPLAINT_PHONE="01713-705304";
+var STATIC_GROUPS=[
+ {t:"মহাখালী",p:"01355-891394",items:[
+  ["স্টেশন রোড","01705-276006"],
+  ["চেরাগআলী","01318-527281"],
+  ["হেসেন মার্কেট","01322-345041"],
+  ["এশিয়া পাম্প","01955-599975"],
+  ["গাজিপুরা ২৭","01920-198270"],
+  ["তারগাছ ১","01716-125526"],
+  ["তারগাছ ২","01321-732660"],
+  ["বড়বাড়ি","01603-213248"],
+  ["বোর্ডবাজার ১","01715-988829"],
+  ["বোর্ডবাজার ২","01948-302850"],
+  ["সাইনবোর্ড","01981-220408"],
+  ["ভূমিরমিল ১","01763-277305"]
+ ]},
+ {t:"আব্দুল্লাহপুর",p:"01309-887767",items:[
+  ["ভূমিরমিল ২","01733-236827"],
+  ["বাইপাস চৌরাস্তা ১","01898-802208"],
+  ["বাইপাস চৌরাস্তা ২","01795-302848"],
+  ["বাইপাস চৌরাস্তা ৩","01727-723677"],
+  ["পিয়ারা বাগান ১","01766-871988"],
+  ["পিয়ারা বাগান ২","01716-035010"]
+ ]},
+ {t:"সুইচগেট",p:"01740-643828",items:[
+  ["নাওজোর","01783-390818"],
+  ["কোনাবাড়ি পশ্চিম মাথা ১","01765-828180"],
+  ["কোনাবাড়ি পশ্চিম মাথা ২","01920-908423"],
+  ["কোনাবাড়ি পশ্চিম মাথা ৩","01919-286519"],
+  ["কোনাবাড়ি পূর্ব মাথা","01732-981987"],
+  ["মৌচাক","01785-506023"],
+  ["দোকানপাড়","01980-328793"],
+  ["সফিপুর","01675-089061"],
+  ["চন্দ্রা","01768-180230"]
+ ]}
+];
+// ============================================================
+
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var DOM="@vip.travel";
 var PW_KEY="vip#";
@@ -476,17 +523,38 @@ document.addEventListener("click",function(e){
  var p=$("supPanel");
  if(p.style.display=="block"&&!p.contains(e.target)&&!$("supBtn").contains(e.target))p.style.display="none";
 });
+function telOf(p){return String(p||"").replace(/[^\d+]/g,"")}
+function ccell(n,p){
+ return '<a class="cc" href="tel:'+esc(telOf(p))+'"><b>'+esc(n)+'</b><span>'+esc(p)+'</span></a>';
+}
 function drawContacts(){
  contactKeys=Object.keys(contacts).sort();
- var h="",a="";
+ var h="",a="",seen={};
+ // ১) স্ট্যাটিক তালিকা: গ্রুপ শিরোনাম + প্রতি লাইনে ৩টা কাউন্টার
+ STATIC_GROUPS.forEach(function(g){
+  h+='<a class="gh" href="tel:'+esc(telOf(g.p))+'">'+esc(g.t)+'<small>'+esc(g.p)+'</small></a><div class="cgrid">';
+  g.items.forEach(function(it){
+   var k=telOf(it[1]);
+   if(seen[k])return;
+   seen[k]=1;
+   h+=ccell(it[0],it[1]);
+  });
+  h+='</div>';
+  seen[telOf(g.p)]=1;
+ });
+ // ২) অ্যাডমিন প্যানেল থেকে যোগ করা নম্বর (কমন হলে একবারই দেখাবে)
+ var extra="";
  contactKeys.forEach(function(id,i){
   var c=contacts[id];
   if(!c||typeof c!="object")return;
-  var tel=String(c.p||"").replace(/[^\d+]/g,"");
-  h+='<div class="crow"><div><b>'+esc(c.n)+'</b><small>'+esc(c.p)+'</small></div><a class="call" href="tel:'+esc(tel)+'">📞 কল</a></div>';
+  var k=telOf(c.p);
+  if(!seen[k]){seen[k]=1;extra+=ccell(c.n,c.p)}
   a+='<div class="row"><span>'+esc(c.n)+'<small>'+esc(c.p)+'</small></span><span class="bt"><button class="small ed" onclick="editContact('+i+')">বদলান</button><button class="small" onclick="delContact('+i+')">মুছুন</button></span></div>';
  });
- $("supList").innerHTML=h||'<div style="padding:10px 2px;color:#7a7058;font-size:14px">কোনো নম্বর যোগ করা হয়নি</div>';
+ if(extra)h+='<div class="gh">অন্যান্য কাউন্টার</div><div class="cgrid">'+extra+'</div>';
+ // ৩) সবার নিচে অভিযোগ ও পরামর্শ
+ h+='<a class="comp" href="tel:'+esc(telOf(COMPLAINT_PHONE))+'">অভিযোগ ও পরামর্শ : '+esc(COMPLAINT_PHONE)+'</a>';
+ $("supList").innerHTML=h;
  $("contactList").innerHTML=a||"কোনো নম্বর নেই";
 }
 function addContact(){

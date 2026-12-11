@@ -49,6 +49,16 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 #loginErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
 .paybox{margin-top:14px;padding:12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b301;font-size:15px;line-height:1.6}
 
+/* ট্রিপ কার্ড */
+.tlist{max-height:360px;overflow:auto;margin-top:6px}
+.tcard{border:2px solid #cfd6e4;border-radius:12px;padding:10px;margin-top:8px;background:#fff}
+.tcard.on{border-color:#1f5fd6;background:#eef4ff}
+.tbus{font-weight:bold;color:#0a2a66;font-size:16px}
+.tstops{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-size:13px}
+.tstops span{background:#f0f3f9;border-radius:6px;padding:3px 7px}
+.tstops i{color:#f5b301;font-style:normal}
+.ttime{margin-top:6px;font-size:13px;color:#664d03;background:#fff8e1;border-radius:6px;padding:4px 8px;line-height:1.7}
+
 /* সিট প্ল্যান */
 .counts{display:flex;gap:8px;margin-top:12px;text-align:center;font-size:13px}
 .counts div{flex:1;background:#f0f3f9;border-radius:10px;padding:8px}
@@ -135,7 +145,8 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 
 <section id="s1" class="on">
  <div class="card">
-  <label>ট্রিপ বেছে নিন<select id="tripSel" onchange="changeTrip()"></select></label>
+  <label>ট্রিপ বেছে নিন</label>
+  <div id="tripCards" class="tlist"></div>
   <div class="seg">
    <label>কোথা থেকে<select id="fromSel" onchange="segChange()"></select></label>
    <label>কোথায়<select id="toSel" onchange="segChange()"></select></label>
@@ -211,8 +222,8 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
   <div class="card" style="margin-top:14px">
    <b>নতুন ট্রিপ (গাড়ি ছাড়ার সিট প্ল্যান)</b>
    <label>রুট<select id="tRoute"></select></label>
-   <label>গাড়ির নাম/নম্বর<input id="tBus" placeholder="যেমন: VIP-01"></label>
-   <label>ছাড়ার তারিখ ও সময়<input id="tDepart" placeholder="১০ ডিসেম্বর, রাত ৯:০০"></label>
+   <label>গাড়ির নাম/নম্বর<input id="tBus" placeholder="যেমন: ঢাকা মেট্রো ব-156867"></label>
+   <label>ছাড়ার সময় (কমা দিয়ে আলাদা করুন)<input id="tDepart" placeholder="মিরপুর থেকে ৭:৩০, গাবতলী থেকে ৮:০০ (সকাল)"></label>
    <label>সারি সংখ্যা (প্রতি সারিতে ৪ সিট)<input id="tRows" type="number" value="10"></label>
    <button class="btn green" id="tSaveBtn" onclick="addTrip()">ট্রিপ তৈরি করুন</button>
    <button class="btn gray" id="tCancel" onclick="cancelTripEdit()" style="display:none">এডিট বাতিল</button>
@@ -515,33 +526,35 @@ function drawRoutes(){
  $("tRoute").innerHTML=o;
  $("routeList").innerHTML=h||"কোনো রুট নেই";
 }
+function tripCard(t,i,on){
+ var st=(t.stops||[]).map(function(s){return '<span>'+esc(s)+'</span>'}).join('<i>➜</i>');
+ var times=String(t.depart||"").split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean).map(function(x){return '<div>🕒 '+esc(x)+'</div>'}).join('');
+ return '<div class="tcard'+(on?' on':'')+'" onclick="pickTrip('+i+')"><div class="tbus">🚌 '+esc(t.bus||"গাড়ি")+'</div><div class="tstops">'+st+'</div>'+(times?'<div class="ttime">'+times+'</div>':'')+'</div>';
+}
 function drawTrips(){
  tripKeys=Object.keys(trips).sort();
- var o="",h="";
- tripKeys.forEach(function(id,i){
-  var t=trips[id],lbl=(t.bus?t.bus+" · ":"")+t.route+(t.depart?" · "+t.depart:"");
-  o+='<option value="'+i+'">'+esc(lbl)+'</option>';
-  h+='<div class="row"><span>'+esc(lbl)+'</span><span class="bt"><button class="small ed" onclick="editTrip('+i+')">এডিট</button><button class="small" onclick="delTrip('+i+')">মুছুন</button></span></div>';
- });
  if(!trips[curTrip]){
   curTrip=tripKeys.length?tripKeys[tripKeys.length-1]:"";
   picked=[];
   resetSeg();
   watchSeats();
  }
- $("tripSel").innerHTML=o;
- $("tripSel").value=String(tripKeys.indexOf(curTrip));
+ var cards="",h=""; tripKeys.forEach(function(id,i){
+  var t=trips[id],lbl=(t.bus?t.bus+" · ":"")+t.route+(t.depart?" · "+t.depart:"");
+  cards+=tripCard(t,i,id==curTrip);
+  h+='<div class="row"><span>'+esc(lbl)+'</span><span class="bt"><button class="small ed" onclick="editTrip('+i+')">এডিট</button><button class="small" onclick="delTrip('+i+')">মুছুন</button></span></div>';
+ });
+ $("tripCards").innerHTML=cards||'<div style="padding:10px;color:#667">কোনো ট্রিপ নেই</div>';
  $("tripList").innerHTML=h||"কোনো ট্রিপ নেই";
  drawSeg();
  drawPlan();
 }
-function changeTrip(){
- curTrip=tripKeys[+$("tripSel").value]||"";
+function pickTrip(i){
+ curTrip=tripKeys[i]||"";
  picked=[];
  resetSeg();
  watchSeats();
- drawSeg();
- drawPlan();
+ drawTrips();
 }
 function resetSeg(){
  curFrom=-1;

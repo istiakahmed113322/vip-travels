@@ -52,27 +52,18 @@ input,select{width:100%;padding:12px;font-size:16px;margin-top:5px;border:1.5px 
 
 /* ট্রিপ সিলেকশন কার্ড */
 .lbl{margin-top:12px;font-size:14px;font-weight:bold;color:#33405a}
-.tc{margin-top:10px;padding:12px;border:2px solid #dfe5f1;border-radius:14px;background:#fff}
-.tc.sel{border-color:#1f5fd6;background:#f3f7ff}
-.tc:not(.sel){cursor:pointer}
-.tc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.tc-l{display:block;font-size:11px;color:#778;margin-bottom:2px}
-.tc-bus{font-size:17px;font-weight:bold;color:#0a2a66;line-height:1.35}
-.tc-b{flex-shrink:0;padding:4px 10px;border-radius:14px;font-size:13px;font-weight:bold;white-space:nowrap}
-.tc-b.m{background:#fff3cd;color:#664d03;border:1.5px solid #f5b301}
-.tc-b.n{background:#dbe8ff;color:#0a2a66;border:1.5px solid #1f5fd6}
-.tc-sec{margin-top:10px}
-.tc-ft{font-size:15px;color:#1d2433}
-.tc-path{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px}
-.tc-path span{background:#eef2fa;padding:3px 9px;border-radius:12px}
-.tc-path i{font-style:normal;color:#f5b301;font-weight:bold}
-.tc-dep{font-size:15px;font-weight:bold;background:#f6f9ff;border-left:4px solid #1f5fd6;border-radius:6px;padding:8px 10px;line-height:1.5}
-.tc-fare{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff8e1;border:1.5px solid #f5b301}
-.tc-fare small{display:block;font-size:11px;color:#778}
-.tc-fare b{font-size:20px;color:#0a2a66}
-.tc-fare span{font-size:12px;color:#664d03;text-align:right}
-.tc-sel{margin-top:10px;text-align:center;font-size:13px;font-weight:bold;color:#1f5fd6}
-.tc-go{margin-top:10px;text-align:center;font-size:13px;font-weight:bold;color:#1b7a34}
+.tlist{max-height:300px;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
+.tc{margin-top:6px;padding:8px 10px;border:1.5px solid #dfe5f1;border-radius:10px;background:#fff;cursor:pointer}
+.tc.sel{border-color:#1f5fd6;background:#eaf1ff;box-shadow:0 0 0 1px #1f5fd6 inset}
+.tc-1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tc-bus{font-size:14px;font-weight:bold;color:#0a2a66;line-height:1.3}
+.tc-b{flex-shrink:0;padding:1px 8px;border-radius:12px;font-size:11px;font-weight:bold;white-space:nowrap}
+.tc-b.m{background:#fff3cd;color:#664d03;border:1px solid #f5b301}
+.tc-b.n{background:#dbe8ff;color:#0a2a66;border:1px solid #1f5fd6}
+.tc-2{margin-top:2px;font-size:13px;color:#1d2433}
+.tc-3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:3px;font-size:12px;color:#445}
+.tc-3 span{flex:1;line-height:1.35}
+.tc-3 b{flex-shrink:0;color:#0a2a66;font-size:13px;white-space:nowrap;background:#fff8e1;border:1px solid #f5b301;border-radius:8px;padding:1px 7px}
 .tc-empty{text-align:center;padding:16px;color:#667}
 
 /* স্টাফ অনুমোদন */
@@ -292,7 +283,7 @@ var es={r:null,t:null,s:null,q:null};
 var pendingStops=[];
 var editRid="",editTid="";
 var ordersData={};
-var staffReqs={},staffList=[],staffTab="pending",tripOpen=false;
+var staffReqs={},staffList=[],staffTab="pending";
 DB=DB.replace(/\/+$/,"");
 
 function $(id){return document.getElementById(id)}
@@ -619,33 +610,28 @@ function fareText(t){
 }
 function tripCard(id,sel){
  var t=trips[id];if(!t)return "";
- var st=t.stops||[],n=st.length,pr=periodOf(t.depart),fr=fareText(t),i,path="";
- for(i=0;i<n;i++)path+=(i?'<i>➜</i>':'')+'<span>'+esc(st[i])+'</span>';
- return '<div class="tc'+(sel?' sel':'')+'"'+(sel?'':' onclick="pickTrip(\''+id+'\')"')+'>'+
- '<div class="tc-h"><div><small class="tc-l">বাসের নাম ও গাড়ি নম্বর</small><div class="tc-bus">🚌 '+esc(t.bus||"—")+'</div></div>'+(pr?'<span class="tc-b '+pr.c+'">'+pr.t+'</span>':'')+'</div>'+
- '<div class="tc-sec"><small class="tc-l">যাত্রা</small><div class="tc-ft"><b>'+esc(st[0]||"")+'</b> ➜ <b>'+esc(st[n-1]||"")+'</b></div></div>'+
- '<div class="tc-sec"><small class="tc-l">রুট</small><div class="tc-path">'+(path||esc(t.route||""))+'</div></div>'+
- '<div class="tc-sec"><small class="tc-l">ছাড়ার স্থান ও সময়</small><div class="tc-dep">'+esc(t.depart||"—")+'</div></div>'+
- (fr?'<div class="tc-fare"><div><small>টিকিটের ভাড়া</small><b>'+esc(fr.big)+'</b></div><span>'+esc(fr.sub)+'</span></div>':'')+
- (sel?'<div class="tc-sel">✔ নির্বাচিত ট্রিপ</div>':'<div class="tc-go">এই ট্রিপ বেছে নিন ›</div>')+
+ var st=t.stops||[],n=st.length,pr=periodOf(t.depart),fr=fareText(t);
+ return '<div class="tc'+(sel?' sel':'')+'" onclick="pickTrip(\''+id+'\')">'+
+ '<div class="tc-1"><div class="tc-bus">'+(sel?'✔ ':'')+'🚌 '+esc(t.bus||"—")+'</div>'+(pr?'<span class="tc-b '+pr.c+'">'+pr.t+'</span>':'')+'</div>'+
+ '<div class="tc-2"><b>'+esc(st[0]||"")+'</b> ➜ <b>'+esc(st[n-1]||"")+'</b></div>'+
+ '<div class="tc-3"><span>'+esc(t.depart||"—")+'</span>'+(fr?'<b>'+esc(fr.big)+'</b>':'')+'</div>'+
  '</div>';
 }
 function drawTripPick(){
  var box=$("tripPick");
- if(!tripKeys.length||!trips[curTrip]){box.innerHTML='<div class="tc-empty">কোনো ট্রিপ নেই</div>';return}
- var h=tripCard(curTrip,true);
- if(tripKeys.length>1){
-  h+='<button class="btn gray" style="margin-top:10px;padding:10px;font-size:15px" onclick="toggleTrips()">'+(tripOpen?"▲ তালিকা বন্ধ করুন":"🔄 অন্য ট্রিপ বেছে নিন ("+(tripKeys.length-1)+"টি)")+'</button>';
-  if(tripOpen){tripKeys.forEach(function(id){if(id!=curTrip)h+=tripCard(id,false)})}
- }
+ if(!tripKeys.length){box.innerHTML='<div class="tc-empty">কোনো ট্রিপ নেই</div>';return}
+ var h='<div class="tlist">';
+ tripKeys.forEach(function(id){h+=tripCard(id,id==curTrip)});
+ h+='</div>';
+ var old=box.firstChild?box.firstChild.scrollTop:0;
  box.innerHTML=h;
+ if(old)box.firstChild.scrollTop=old;
 }
-function toggleTrips(){tripOpen=!tripOpen;drawTripPick()}
 function pickTrip(id){
  if(!trips[id])return;
+ if(id==curTrip)return;
  curTrip=id;
  picked=[];
- tripOpen=false;
  resetSeg();
  watchSeats();
  drawSeg();

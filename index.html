@@ -156,16 +156,11 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .bars i{display:block;background:#111;margin-right:2px;height:100%}
 .tk-note{font-size:12px;color:#7a7058}
 
-/* ফুটার (নতুন) */
-footer{margin:18px 14px 0;padding:22px 16px 18px;border-radius:18px;background:linear-gradient(135deg,#0f1f3d,#1f3a5f 60%,#2c4f7c);color:#fff;text-align:center;border-bottom:4px solid var(--gold)}
-footer .flogo{width:64px;height:64px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto 8px;box-shadow:0 0 0 3px var(--gold)}
-footer .fname{font-size:22px;font-weight:700}
-footer .fname span{color:var(--gold2)}
-footer .fdesc{margin:10px 0 0;font-size:13px;line-height:1.7;color:#e9dfc0}
-footer .fline{height:1px;background:rgba(230,195,92,.4);margin:14px 0}
-footer .fcopy{font-size:13px;color:#e9dfc0;line-height:1.7}
-footer .fdev{margin-top:4px;font-size:12px;color:#cfc39a}
-footer .fdev a{color:var(--gold2);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--gold2)}
+/* ফুটার (সাদা ব্যাকগ্রাউন্ডে সিম্পল) */
+footer{margin:18px 14px 0;padding:14px 8px;background:#fff;text-align:center;border-top:1px solid var(--line);border-radius:12px}
+footer .fcopy{font-size:13px;color:#444;line-height:1.7}
+footer .fdev{margin-top:4px;font-size:12px;color:#666}
+footer .fdev a{color:var(--rani2);font-weight:700;text-decoration:none}
 
 @keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 6px rgba(201,162,39,.4)}50%{box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(230,195,92,.9)}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
@@ -341,12 +336,8 @@ footer .fdev a{color:var(--gold2);font-weight:700;text-decoration:none;border-bo
  </div>
 </section>
 
-<!-- ফুটার (নতুন) -->
+<!-- ফুটার (সিম্পল, সাদা ব্যাকগ্রাউন্ড) -->
 <footer>
- <img class="flogo" src="logo.png" alt="ভিআইপি ট্রাভেলস" onerror="this.style.display='none'">
- <div class="fname">ভিআইপি <span>ট্রাভেলস</span></div>
- <p class="fdesc">ভিআইপি ট্রাভেলস আপনার যাত্রাকে আরও সহজ, নিরাপদ ও আরামদায়ক করতে প্রতিশ্রুতিবদ্ধ। ঘরে বসেই সিট বাছুন, টিকিট কাটুন।</p>
- <div class="fline"></div>
  <div class="fcopy">Copyright © <span id="fyear">2026</span> ভিআইপি ট্রাভেলস। All Rights Reserved.</div>
  <div class="fdev">Developed by <a href="https://wa.me/8801797003025" target="_blank" rel="noopener">Istiak Ahmed</a></div>
 </footer>
@@ -355,7 +346,9 @@ footer .fdev a{color:var(--gold2);font-weight:700;text-decoration:none;border-bo
 <div id="supPanel">
  <div class="sh">📞 যোগাযোগ করুন</div>
  <div id="supList"></div>
-</div><script>
+</div>
+
+<script>
 var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
@@ -1541,7 +1534,7 @@ async function init(){
  restartListeners();
  setInterval(function(){if(refreshTok)refreshToken().catch(function(){})},45*60*1000);
 }
-// ফুটারের বছর অটো আপডেট (নতুন)
+// ফুটারের বছর অটো আপডেট
 $("fyear").textContent=new Date().getFullYear();
 init();
 </script>

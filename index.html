@@ -10,7 +10,7 @@
 <style>
 :root{--rani:#1f3a5f;--rani2:#14284b;--pink:#f5eedb;--pink2:#e8d9b0;--bg:#f7f3ea;--red:#9b1c31;--line:#d9cdb0;--ink:#1c1c28;--gold:#c9a227;--gold2:#e6c35c}
 *{box-sizing:border-box}
-body{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:90px}
+body{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:120px}
 header{background:linear-gradient(135deg,#0f1f3d,#1f3a5f 60%,#2c4f7c);color:#fff;padding:16px 14px 18px;text-align:center;border-bottom:4px solid var(--gold);position:relative}
 header h1{margin:6px 0 2px;font-size:24px;letter-spacing:.5px}
 header h1 span{color:var(--gold2)}
@@ -18,12 +18,19 @@ header p{margin:0;font-size:12px;color:#e9dfc0}
 .hlogo{width:78px;height:78px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.4);animation:glow 3s ease-in-out infinite}
 #loginBtn{position:absolute;right:8px;top:8px;border:1px solid var(--gold2);border-radius:8px;padding:6px 10px;font-size:12px;background:rgba(201,162,39,.18);color:#fff;font-family:inherit}
 #status{position:absolute;left:10px;top:10px;font-size:12px;animation:blink 2s infinite}
-nav{display:flex;background:#fff;box-shadow:0 2px 8px rgba(20,40,75,.15);position:sticky;top:0;z-index:5}
-nav button{flex:1;padding:14px 2px;border:0;background:#fff;font-size:13px;color:#6a6149;border-bottom:3px solid transparent;font-family:inherit}
-nav button.on{color:var(--rani2);font-weight:bold;border-bottom-color:var(--gold)}
-nav button .ic{display:inline-block;font-style:normal;transition:transform .2s}
-nav button.on .ic{animation:bob 1.6s ease-in-out infinite}
-nav button:active .ic{transform:scale(1.3)}
+
+/* নিচের ভাসমান কাচের নেভিগেশন বার */
+nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;display:flex;align-items:flex-end;justify-content:space-around;gap:2px;padding:8px 4px 6px;border-radius:28px;background:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 28px rgba(20,40,75,.28),inset 0 1px 0 rgba(255,255,255,.7)}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:transparent;font-family:inherit;font-size:11px;font-weight:600;color:var(--rani2);text-shadow:0 0 6px rgba(255,255,255,.9);position:relative;-webkit-tap-highlight-color:transparent}
+nav button .ic{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-style:normal;font-size:21px;transition:transform .25s,background .25s,box-shadow .25s}
+nav button span.t{white-space:nowrap;transition:transform .25s}
+nav button.on{font-weight:700}
+nav button.on .ic{background:linear-gradient(135deg,#14284b,#2c4f7c);box-shadow:0 6px 14px rgba(20,40,75,.4),0 0 0 2px var(--gold);transform:translateY(-12px)}
+nav button.on span.t{transform:translateY(-8px)}
+nav button:active .ic{transform:scale(1.15)}
+nav button.on:active .ic{transform:translateY(-12px) scale(1.1)}
+nav .badge{position:absolute;top:-6px;left:50%;margin:0 0 0 8px}
+
 section{display:none;padding:14px}
 section.on{display:block}
 .card{background:#fff;border-radius:16px;padding:16px;border:1px solid var(--line);box-shadow:0 2px 12px rgba(20,40,75,.08)}
@@ -60,9 +67,9 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .paybox{margin-top:14px;padding:12px;border-radius:12px;background:var(--pink);border:1.5px solid var(--gold);font-size:15px;line-height:1.6}
 .badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:bold;margin-left:3px;animation:pulse 1.4s infinite}
 
-/* সাপোর্ট বাটন */
-#supBtn{position:fixed;right:16px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14284b;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25;animation:ring 2.4s infinite}
-#supPanel{display:none;position:fixed;right:10px;bottom:88px;width:min(400px,calc(100% - 20px));max-height:70vh;overflow:auto;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:25;padding:12px}
+/* সাপোর্ট বাটন (নেভ বারের ওপরে) */
+#supBtn{position:fixed;right:16px;bottom:104px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14284b;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25;animation:ring 2.4s infinite}
+#supPanel{display:none;position:fixed;right:10px;bottom:172px;width:min(400px,calc(100% - 20px));max-height:60vh;overflow:auto;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:25;padding:12px}
 #supPanel .sh{font-weight:bold;color:var(--rani2);padding:2px 2px 8px;border-bottom:2px solid var(--gold);margin-bottom:6px}
 /* কাউন্টার নম্বর ছক (প্রতি লাইনে ৩টা) */
 .gh{display:block;text-decoration:none;margin-top:10px;padding:7px 8px;border-radius:8px;background:var(--rani);color:#fff;font-weight:bold;font-size:14px;text-align:center;border-bottom:3px solid var(--gold)}
@@ -148,7 +155,6 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .bars i{display:block;background:#111;margin-right:2px;height:100%}
 .tk-note{font-size:12px;color:#7a7058}
 
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-6deg)}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 6px rgba(201,162,39,.4)}50%{box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(230,195,92,.9)}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -206,11 +212,11 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 </div>
 
 <nav>
-<button id="n1" class="on" onclick="show(1)"><i class="ic">💺</i> সিট প্ল্যান</button>
-<button id="n2" onclick="show(2)"><i class="ic">🔍</i> টিকিট চেক</button>
-<button id="n4" onclick="show(4)" style="display:none"><i class="ic">🎫</i> টিকিট</button>
-<button id="n5" onclick="show(5)" style="display:none"><i class="ic">💳</i> অর্ডার</button>
-<button id="n3" onclick="show(3)"><i class="ic">⚙️</i> অ্যাডমিন<span id="pendBadge" class="badge" style="display:none"></span></button>
+<button id="n1" class="on" onclick="show(1)"><i class="ic">💺</i><span class="t">সিট প্ল্যান</span></button>
+<button id="n2" onclick="show(2)"><i class="ic">🔍</i><span class="t">টিকিট চেক</span></button>
+<button id="n4" onclick="show(4)" style="display:none"><i class="ic">🎫</i><span class="t">টিকিট</span></button>
+<button id="n5" onclick="show(5)" style="display:none"><i class="ic">💳</i><span class="t">অর্ডার</span></button>
+<button id="n3" onclick="show(3)"><i class="ic">⚙️</i><span class="t">অ্যাডমিন</span><span id="pendBadge" class="badge" style="display:none"></span></button>
 </nav>
 
 <section id="s1" class="on">
@@ -327,9 +333,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 <div id="supPanel">
  <div class="sh">📞 যোগাযোগ করুন</div>
  <div id="supList"></div>
-</div>
-
-<script>
+</div><script>
 var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
@@ -735,6 +739,7 @@ function show(n){
   $("s"+i).className=(i==n)?"on":"";
   $("n"+i).className=(i==n)?"on":"";
  }
+ window.scrollTo(0,0);
  if(n==4)loadTickets();
  if(n==5)loadOrders();
 }
@@ -857,7 +862,9 @@ function watchSeats(){
   seats=d||{};
   drawPlan();
  });
-}/* ---------- সিট প্ল্যান ---------- */
+}
+
+/* ---------- সিট প্ল্যান ---------- */
 var CAB='<svg class="cab" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">'+
  '<text x="6" y="80" font-family="Arial" font-weight="bold" font-size="14" fill="#14284b">DOOR</text>'+
  '<polygon points="100,4 166,4 156,76 110,76" fill="#f5eedb" stroke="#14284b" stroke-width="2.5"/>'+

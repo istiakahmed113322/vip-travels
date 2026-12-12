@@ -207,9 +207,32 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 #aMenu button:active{background:var(--pink2)}
 .asec{display:none;margin-top:0!important;position:relative;z-index:1}
 .asec.on{display:block}
+
+/* ===== মেইনটেনেন্স মোড ===== */
+#maintOv{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(160deg,#0f1f3d,#1f3a5f 60%,#2c4f7c);color:#fff;text-align:center;padding:24px;overflow:auto;align-items:center;justify-content:center;flex-direction:column}
+#maintOv.on{display:flex}
+#maintOv .mlogo{width:96px;height:96px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.4);animation:glow 3s ease-in-out infinite}
+#maintOv h2{margin:18px 0 8px;font-size:26px;color:var(--gold2)}
+#maintOv .mico{font-size:54px;margin-top:14px}
+#maintOv p{max-width:340px;margin:0 auto;font-size:16px;line-height:1.7;color:#e9dfc0}
+#maintOv .btn{max-width:300px}
+#maintBar{display:none;position:fixed;left:0;right:0;top:0;z-index:90;background:#9b1c31;color:#fff;text-align:center;font-size:12px;font-weight:bold;padding:4px 8px}
+#loginModal{z-index:200}
 </style>
 </head>
 <body>
+<div id="maintBar">⚠️ মেইনটেনেন্স মোড চালু আছে — সাধারণ ভিজিটররা ওয়েবসাইট দেখতে পাচ্ছেন না, শুধু অ্যাডমিন দেখতে পাচ্ছেন</div>
+
+<div id="maintOv">
+ <img id="mLogo" class="mlogo" alt="ভিআইপি ট্রাভেলস" onerror="this.style.display='none'">
+ <div class="mico">🛠️</div>
+ <h2>ওয়েবসাইট মেইনটেনেন্সে আছে</h2>
+ <p id="maintTxt"></p>
+ <div id="maintAdm" style="display:none;width:100%;max-width:300px">
+  <button class="btn green" onclick="maintLogin()">🔐 অ্যাডমিন লগইন</button>
+ </div>
+</div>
+
 <header>
 <span id="status">⚪</span>
 <button id="loginBtn" onclick="loginBtn()">🔒 লগইন</button>
@@ -322,6 +345,7 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
      <button onclick="aGo('sr')">🔔 স্টাফ অনুমোদন</button>
      <button onclick="aGo('hire')">🧑‍💼 স্টাফ নিয়োগ</button>
      <button onclick="aGo('cont')">📞 কাউন্টার নম্বর</button>
+     <button onclick="aGo('maint')">🛠️ মেইনটেনেন্স</button>
     </div>
    </div>
   </div>
@@ -387,6 +411,14 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
    <label>ফোন নাম্বার<input id="cPhone" type="tel" placeholder="01XXXXXXXXX"></label>
    <button class="btn green" onclick="addContact()">যোগ করুন</button>
    <div id="contactList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card asec" id="a_maint">
+   <b>🛠️ ওয়েবসাইট মেইনটেনেন্স</b>
+   <div id="mStat" class="ok" style="margin-top:10px">✅ ওয়েবসাইট চালু আছে</div>
+   <label>ভিজিটরদের যে বার্তা দেখাবে (ঐচ্ছিক)<input id="mMsg" placeholder="যেমন: রাত ১২টা পর্যন্ত সাইট বন্ধ থাকবে"></label>
+   <button class="btn red" id="mBtn" onclick="toggleMaint()">🛠️ মেইনটেনেন্স চালু করুন</button>
+   <div class="hint">মেইনটেনেন্স চালু থাকলে সাধারণ ভিজিটর, কাস্টমার ও স্টাফ কেউ ওয়েবসাইট দেখতে পাবেন না — শুধু অ্যাডমিন দেখতে ও কাজ করতে পারবেন।<br><br>মেইনটেনেন্সের সময় অ্যাডমিন প্যানেলে ঢোকার লিংক:<br><b id="mLink" style="word-break:break-all"></b><br><br>ওই লিংকে ঢুকলে স্টাফ লগইনের পেজ আসবে; অ্যাডমিন হিসেবে লগইন করলে ওয়েবসাইট ও অ্যাডমিন প্যানেল আগের মতোই পাবেন।</div>
   </div>
 
  </div>
@@ -456,11 +488,13 @@ var PW_KEY="vip#";
 var role="view",email="",uid="",idToken="",refreshTok="",authMode="cust";
 var routes={},trips={},seats={},contacts={},routeKeys=[],tripKeys=[],contactKeys=[];
 var curTrip="",curFrom=0,curTo=1,picked=[],curCheck="";
-var es={r:null,t:null,s:null,q:null,c:null};
+var es={r:null,t:null,s:null,q:null,c:null,m:null};
 var pendingStops=[];
 var editRid="",editTid="",editNo="";
 var ordersData={};
 var staffReqs={},staffList=[],staffTab="pending";
+var setts={},maintAsked=false;
+var MAINT_DEFAULT="আমাদের ওয়েবসাইটে এই মুহূর্তে রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। ধন্যবাদ।";
 DB=DB.replace(/\/+$/,"");
 
 function $(id){return document.getElementById(id)}
@@ -494,6 +528,49 @@ function validFroms(t){
  return r;
 }
 
+/* ---------- মেইনটেনেন্স মোড ---------- */
+function isAdminHash(){return /^#\/?admin/i.test(location.hash)}
+function maintOn(){return !!(setts&&setts.maintenance===true)}
+function applyMaint(){
+ var on=maintOn(),blocked=on&&role!="admin",adm=isAdminHash();
+ $("maintOv").className=blocked?"on":"";
+ $("maintBar").style.display=(on&&role=="admin")?"block":"none";
+ $("maintTxt").textContent=(setts&&setts.msg)||MAINT_DEFAULT;
+ $("maintAdm").style.display=adm?"block":"none";
+ document.body.style.overflow=blocked?"hidden":"";
+ // অ্যাডমিন প্যানেলের মেইনটেনেন্স কার্ড
+ $("mStat").className=on?"bad":"ok";
+ $("mStat").textContent=on?"🛠️ ওয়েবসাইট এখন মেইনটেনেন্সে (বন্ধ) আছে":"✅ ওয়েবসাইট চালু আছে";
+ $("mBtn").className=on?"btn green":"btn red";
+ $("mBtn").textContent=on?"✅ ওয়েবসাইট চালু করুন (মেইনটেনেন্স বন্ধ)":"🛠️ মেইনটেনেন্স চালু করুন (ওয়েবসাইট বন্ধ)";
+ $("mLink").textContent=location.origin+location.pathname+"#admin";
+ // #admin লিংকে ঢুকলে ও লগইন না থাকলে নিজে থেকেই স্টাফ লগইন খুলবে
+ if(blocked&&adm&&role=="view"&&!maintAsked){maintAsked=true;maintLogin()}
+}
+function maintLogin(){
+ if(role!="view")logout();
+ setMode("login");
+ $("loginModal").style.display="flex";
+}
+async function toggleMaint(){
+ if(role!="admin")return;
+ var on=maintOn(),msg=$("mMsg").value.trim();
+ var q=on?"ওয়েবসাইট আবার চালু করবেন? সবাই ওয়েবসাইট দেখতে পাবেন।":"ওয়েবসাইট মেইনটেনেন্সে দেবেন? অ্যাডমিন ছাড়া আর কেউ ওয়েবসাইট দেখতে পাবেন না।";
+ if(!confirm(q))return;
+ $("mBtn").disabled=true;
+ try{
+  await api("settings","PATCH",{maintenance:!on,msg:msg,by:email,ts:Date.now()});
+  setts=Object.assign({},setts,{maintenance:!on,msg:msg});
+  applyMaint();
+ }catch(e){err()}
+ $("mBtn").disabled=false;
+}
+window.addEventListener("hashchange",function(){
+ maintAsked=false;
+ applyMaint();
+ if(role=="admin"&&isAdminHash())show(3);
+});
+
 /* ---------- লোগো ও বাংলা কিউআর ছবি (টাকাসহ) ---------- */
 var qrImg=new Image(),logoImg=new Image(),qrOk=false,logoOk=false,lastAmt=0;
 qrImg.onload=function(){qrOk=true;drawBQR(lastAmt)};
@@ -501,6 +578,7 @@ logoImg.onload=function(){logoOk=true;drawBQR(lastAmt)};
 qrImg.src=QR_IMG;
 logoImg.src=LOGO_IMG;
 $("hLogo").src=LOGO_IMG;
+$("mLogo").src=LOGO_IMG;
 
 function drawBQR(amt){
  lastAmt=amt;
@@ -574,6 +652,7 @@ function closeAll(){
 }
 function restartListeners(){
  closeAll();
+ es.m=listen("settings",function(d){setts=(d&&typeof d=="object")?d:{};applyMaint()});
  es.r=listen("routes",function(d){routes=d||{};drawRoutes()});
  es.t=listen("trips",function(d){trips=d||{};drawTrips()});
  es.c=listen("contacts",function(d){contacts=(d&&typeof d=="object")?d:{};drawContacts()});
@@ -749,15 +828,16 @@ function delContact(i){
 }
 
 /* ---------- অ্যাডমিন ৩-ডট মেনু ---------- */
-var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",cont:"📞 কাউন্টার নম্বর"};
+var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স"};
 function aMenu(e){e.stopPropagation();var m=$("aMenu");m.style.display=m.style.display=="block"?"none":"block"}
 function aGo(id){
  aSec=id;
- ["users","order","route","trip","sr","hire","cont"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
+ ["users","order","route","trip","sr","hire","cont","maint"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
  $("aTitle").textContent=aNames[id];
  $("aMenu").style.display="none";
  if(id=="users")loadUsers();
  if(id=="order")loadOrders();
+ if(id=="maint"){$("mMsg").value=(setts&&setts.msg)||"";applyMaint()}
 }
 document.addEventListener("click",function(){$("aMenu").style.display="none"});
 
@@ -914,6 +994,7 @@ async function doLogin(){
   }
   $("lpass").value="";
   closeLogin();picked=[];trackUser();applyRole();restartListeners();
+  if(role=="admin"&&isAdminHash())show(3);
  }catch(e){
   if(okMsg){
    $("lpass").value="";$("lname").value="";
@@ -955,6 +1036,7 @@ function applyRole(){
  }
  if(role=="view"&&$("s4").className=="on")show(1);
  if(role!="admin"&&$("s3").className=="on")show(1);
+ applyMaint();
  drawPlan();
 }
 function show(n){
@@ -1699,7 +1781,10 @@ async function init(){
  }catch(e){
   idToken="";refreshTok="";email="";uid="";role="view";
  }
+ // মেইনটেনেন্সের অবস্থা আগে থেকে একবার পড়ে নেওয়া (যাতে সাইট ঝলকে না দেখা যায়)
+ try{var sd=await api("settings");setts=(sd&&typeof sd=="object")?sd:{}}catch(e){}
  applyRole();
+ if(role=="admin"&&isAdminHash())show(3);
  restartListeners();
  track();
  if(email)trackUser();
@@ -1709,4 +1794,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
- </html>
+   </html>

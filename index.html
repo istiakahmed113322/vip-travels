@@ -747,7 +747,9 @@ function downloadBQR(){
 /* ---------- ডাটাবেস সংযোগ ---------- */
 function url(path){return DB+"/"+path+".json"+(idToken?"?auth="+encodeURIComponent(idToken):"")}
 async function api(path,method,body,retry){
- var r=await fetch(url(path),{method:method||"GET",cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
+ var ac=(typeof AbortController!="undefined")?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},15000):null,r;
+ try{r=await fetch(url(path),{method:method||"GET",cache:"no-store",body:body===undefined?undefined:JSON.stringify(body),signal:ac?ac.signal:undefined})}
+ finally{if(tm)clearTimeout(tm)}
  if(r.status===401&&refreshTok&&!retry){await refreshToken();return api(path,method,body,true)}
  if(!r.ok)throw new Error("HTTP "+r.status);
  return r.json();
@@ -1939,12 +1941,4 @@ async function staffAct(i,st){
    await api("staffReq/"+x.k,"PATCH",{status:"approved",role:r,by:email,dts:Date.now()});
   }else{
    await api("roles/"+x.k,"PUT",null);
-   await api("staffReq/"+x.k,"PATCH",{status:"rejected",role:null,by:email,dts:Date.now()});
-  }
- }catch(e){err()}
-}
-
-/* ---------- অ্যাডমিন: স্টাফ নিয়োগ ---------- */
-async function setStaff(){
- var id=normId($("sPhone").value),v=$("sRole").value;
- if(!id){alert("সঠিক ফ
+   await api("staffReq/"+x.k,"PATCH",{status:"rejected",role:null,by:email,dts:Da

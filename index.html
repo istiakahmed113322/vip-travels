@@ -209,12 +209,26 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 .asec.on{display:block}
 
 /* ===== মেইনটেনেন্স মোড ===== */
-#maintOv{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(160deg,#0f1f3d,#1f3a5f 60%,#2c4f7c);color:#fff;text-align:center;padding:24px;overflow:auto;align-items:center;justify-content:center;flex-direction:column}
+#maintOv{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(135deg,#0f1f3d,#1d3a6b,#0f1f3d);background-size:300% 300%;animation:mBg 12s ease infinite;color:#fff;text-align:center;padding:20px;overflow:auto;align-items:center;justify-content:center}
 #maintOv.on{display:flex}
-#maintOv .mlogo{width:96px;height:96px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.4);animation:glow 3s ease-in-out infinite}
-#maintOv h2{margin:18px 0 8px;font-size:26px;color:var(--gold2)}
-#maintOv .mico{font-size:54px;margin-top:14px}
-#maintOv p{max-width:340px;margin:0 auto;font-size:16px;line-height:1.7;color:#e9dfc0}
+@keyframes mBg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#maintOv .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:mFloat 9s ease-in-out infinite;pointer-events:none}
+#maintOv .b1{width:260px;height:260px;background:#e6c35c;top:-60px;left:-60px}
+#maintOv .b2{width:300px;height:300px;background:#3b6fd1;bottom:-80px;right:-80px;animation-delay:-4s}
+#maintOv .b3{width:180px;height:180px;background:#c0392b;top:45%;left:60%;opacity:.3;animation-delay:-2s}
+@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+#maintOv .mcard{position:relative;width:100%;max-width:380px;margin:auto;padding:26px 20px;border-radius:28px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+#maintOv .mlogo{width:92px;height:92px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.35);animation:glow 3s ease-in-out infinite}
+#maintOv h2{margin:8px 0 10px;font-size:24px;color:var(--gold2)}
+#maintOv .mico{font-size:46px;margin-top:10px;display:inline-block;animation:mWiggle 2s ease-in-out infinite}
+@keyframes mWiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+#maintOv p#maintTxt{margin:0 0 16px;padding:12px 14px;border-radius:14px;font-size:16px;line-height:1.7;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+#maintOv .mhelp{font-size:14px;opacity:.9;margin:0 0 6px}
+#maintOv a.mcall{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px 0 0;padding:12px 14px;border-radius:16px;text-decoration:none;font-size:16px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,background .15s}
+#maintOv a.mcall:active{transform:scale(.97);background:rgba(255,255,255,.28)}
+#maintOv a.mcall.dev{background:linear-gradient(135deg,rgba(230,195,92,.9),rgba(201,162,39,.9));color:#14284b;border-color:rgba(255,255,255,.6)}
+#maintOv a.mcall small{display:block;font-weight:400;font-size:13px;opacity:.85}
+#maintOv .mfoot{margin-top:14px;font-size:12px;opacity:.7}
 #maintOv .btn{max-width:300px}
 #maintBar{display:none;position:fixed;left:0;right:0;top:0;z-index:90;background:#9b1c31;color:#fff;text-align:center;font-size:12px;font-weight:bold;padding:4px 8px}
 #loginModal{z-index:200}
@@ -224,12 +238,19 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 <div id="maintBar">⚠️ মেইনটেনেন্স মোড চালু আছে — সাধারণ ভিজিটররা ওয়েবসাইট দেখতে পাচ্ছেন না, শুধু অ্যাডমিন দেখতে পাচ্ছেন</div>
 
 <div id="maintOv">
- <img id="mLogo" class="mlogo" alt="ভিআইপি ট্রাভেলস" onerror="this.style.display='none'">
- <div class="mico">🛠️</div>
- <h2>ওয়েবসাইট মেইনটেনেন্সে আছে</h2>
- <p id="maintTxt"></p>
- <div id="maintAdm" style="display:none;width:100%;max-width:300px">
-  <button class="btn green" onclick="maintLogin()">🔐 অ্যাডমিন লগইন</button>
+ <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+ <div class="mcard">
+  <img id="mLogo" class="mlogo" alt="ভিআইপি ট্রাভেলস" onerror="this.style.display='none'"><br>
+  <div class="mico">🛠️</div>
+  <h2>ওয়েবসাইট মেইনটেনেন্সে আছে</h2>
+  <p id="maintTxt"></p>
+  <p class="mhelp">ওয়েবসাইট চালু করতে, সমস্যা জানাতে বা অভিযোগ করতে কল করুন</p>
+  <a class="mcall dev" href="tel:09697774025">📞 <span>ডেভেলপারের নাম্বারে কল করুন<small>09697774025</small></span></a>
+  <a class="mcall" href="tel:01713705304">☎️ <span>অ্যাডমিনকে কল করুন<small>01713-705304</small></span></a>
+  <div id="maintAdm" style="display:none;width:100%;margin-top:12px">
+   <button class="btn green" onclick="maintLogin()">🔐 অ্যাডমিন লগইন</button>
+  </div>
+  <div class="mfoot">ভিআইপি ট্রাভেলস • অসুবিধার জন্য দুঃখিত</div>
  </div>
 </div>
 
@@ -562,8 +583,28 @@ async function toggleMaint(){
   await api("settings","PATCH",{maintenance:!on,msg:msg,by:email,ts:Date.now()});
   setts=Object.assign({},setts,{maintenance:!on,msg:msg});
   applyMaint();
- }catch(e){err()}
+ }catch(e){
+  alert("মেইনটেনেন্সের সেটিং সেভ হয়নি।\n\nসম্ভাব্য কারণ: Firebase Rules-এ \"settings\" অংশ নেই, অথবা নেটওয়ার্ক সমস্যা।\n(কারণ: "+(e&&e.message?e.message:"অজানা")+")");
+ }
  $("mBtn").disabled=false;
+}
+/* ভিজিটরের পেজ নিজে থেকে নতুন অবস্থা ধরার জন্য: প্রতি ৮ সেকেন্ডে + ফোন/ট্যাব আবার খুললে সেটিংস আবার পড়া */
+var maintPoll=null;
+async function refreshMaint(){
+ try{
+  var sd=await api("settings");
+  var n=(sd&&typeof sd=="object")?sd:{};
+  if(n.maintenance!==setts.maintenance||n.msg!==setts.msg){setts=n;applyMaint()}
+  setStatus(true);
+ }catch(e){}
+}
+function startMaintPoll(){
+ if(maintPoll)return;
+ maintPoll=setInterval(refreshMaint,8000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshMaint()});
+ window.addEventListener("focus",refreshMaint);
+ window.addEventListener("online",refreshMaint);
+ window.addEventListener("pageshow",refreshMaint);
 }
 window.addEventListener("hashchange",function(){
  maintAsked=false;
@@ -1786,6 +1827,7 @@ async function init(){
  applyRole();
  if(role=="admin"&&isAdminHash())show(3);
  restartListeners();
+ startMaintPoll();
  track();
  if(email)trackUser();
  setInterval(function(){if(refreshTok)refreshToken().catch(function(){})},45*60*1000);
@@ -1794,4 +1836,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
-   </html>
+                                                         </html>

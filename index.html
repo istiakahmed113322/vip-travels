@@ -198,14 +198,14 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 #loginModal,#editModal{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media print{.card{background:#fff}}
 
-/* ===== অ্যাডমিন ৩-ডট মেনু ===== */
-#aTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7)}
+/* ===== অ্যাডমিন ৩-ডট মেনু (z-index ঠিক করা: এখন কার্ডের ওপরে আসবে) ===== */
+#aTop{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7)}
 #aTitle{font-size:17px;color:var(--rani2)}
 #aDots{width:40px;height:40px;border:0;border-radius:12px;background:rgba(20,40,75,.92);color:#fff;font-size:22px;line-height:1}
-#aMenu{display:none;position:absolute;right:0;top:46px;min-width:210px;z-index:15;padding:6px;border-radius:16px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,40,75,.25)}
+#aMenu{display:none;position:absolute;right:0;top:46px;min-width:210px;z-index:60;padding:6px;border-radius:16px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,40,75,.3)}
 #aMenu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:10px;background:transparent;font-family:inherit;font-size:15px;color:var(--rani2)}
 #aMenu button:active{background:var(--pink2)}
-.asec{display:none;margin-top:0!important}
+.asec{display:none;margin-top:0!important;position:relative;z-index:1}
 .asec.on{display:block}
 </style>
 </head>
@@ -252,7 +252,6 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 <button id="n1" class="on" onclick="show(1)"><i class="ic">💺</i><span class="t">সিট প্ল্যান</span></button>
 <button id="n2" onclick="show(2)"><i class="ic">🔍</i><span class="t">টিকিট চেক</span></button>
 <button id="n4" onclick="show(4)" style="display:none"><i class="ic">🎫</i><span class="t">টিকিট</span></button>
-<button id="n5" onclick="show(5)" style="display:none"><i class="ic">💳</i><span class="t">অর্ডার</span></button>
 <button id="n3" onclick="show(3)"><i class="ic">⚙️</i><span class="t">অ্যাডমিন</span><span id="pendBadge" class="badge" style="display:none"></span></button>
 </nav>
 
@@ -310,15 +309,6 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
  </div>
 </section>
 
-<section id="s5">
- <div class="card">
-  <b>পেমেন্ট অর্ডার</b>
-  <div id="orSum" style="margin-top:8px;font-size:14px"></div>
-  <button class="btn gray" onclick="loadOrders()">🔄 রিফ্রেশ</button>
-  <div id="orList" style="margin-top:10px"></div>
- </div>
-</section>
-
 <section id="s3">
  <div id="adminBox" style="display:none">
 
@@ -326,6 +316,7 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
    <div style="position:relative"><button id="aDots" onclick="aMenu(event)">⋮</button>
     <div id="aMenu">
      <button onclick="aGo('users')">👥 ইউজার</button>
+     <button onclick="aGo('order')">💳 অর্ডার</button>
      <button onclick="aGo('route')">🛣️ রুট</button>
      <button onclick="aGo('trip')">🚌 ট্রিপ</button>
      <button onclick="aGo('sr')">🔔 স্টাফ অনুমোদন</button>
@@ -340,6 +331,13 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
    <div class="counts"><div>মোট ভিজিটর<b id="uVis">0</b></div><div>আজ<b id="uToday">0</b></div><div>ইউজার<b id="uCnt">0</b></div></div>
    <button class="btn gray" onclick="loadUsers()">🔄 রিফ্রেশ</button>
    <div id="uList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card asec" id="a_order">
+   <b>💳 পেমেন্ট অর্ডার</b>
+   <div id="orSum" style="margin-top:8px;font-size:14px"></div>
+   <button class="btn gray" onclick="loadOrders()">🔄 রিফ্রেশ</button>
+   <div id="orList" style="margin-top:10px"></div>
   </div>
 
   <div class="card asec" id="a_route">
@@ -402,7 +400,7 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 <div id="supPanel">
  <div class="sh">📞 যোগাযোগ করুন</div>
  <div id="supList"></div>
- </div><script>
+</div><script>
 var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
@@ -695,14 +693,15 @@ function delContact(i){
 }
 
 /* ---------- অ্যাডমিন ৩-ডট মেনু ---------- */
-var aSec="users",aNames={users:"👥 ইউজার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",cont:"📞 কাউন্টার নম্বর"};
+var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",cont:"📞 কাউন্টার নম্বর"};
 function aMenu(e){e.stopPropagation();var m=$("aMenu");m.style.display=m.style.display=="block"?"none":"block"}
 function aGo(id){
  aSec=id;
- ["users","route","trip","sr","hire","cont"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
+ ["users","order","route","trip","sr","hire","cont"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
  $("aTitle").textContent=aNames[id];
  $("aMenu").style.display="none";
  if(id=="users")loadUsers();
+ if(id=="order")loadOrders();
 }
 document.addEventListener("click",function(){$("aMenu").style.display="none"});
 
@@ -885,7 +884,6 @@ function applyRole(){
  $("roleTxt").textContent=names[role]+(email?" · "+dispId(email):"");
  $("loginBtn").textContent=role=="view"?"🔒 লগইন":"🚪 লগআউট";
  $("n3").style.display=role=="admin"?"":"none";
- $("n5").style.display=role=="admin"?"":"none";
  $("n4").style.display=role=="view"?"none":"";
  $("adminBox").style.display=role=="admin"?"block":"none";
  $("saleBox").style.display="block";
@@ -900,17 +898,16 @@ function applyRole(){
   if(!$("pname").value){try{$("pname").value=localStorage.getItem("pn")||""}catch(e){}}
  }
  if(role=="view"&&$("s4").className=="on")show(1);
- if(role!="admin"&&($("s3").className=="on"||$("s5").className=="on"))show(1);
+ if(role!="admin"&&$("s3").className=="on")show(1);
  drawPlan();
 }
 function show(n){
- for(var i=1;i<=5;i++){
+ for(var i=1;i<=4;i++){
   $("s"+i).className=(i==n)?"on":"";
   $("n"+i).className=(i==n)?"on":"";
  }
  window.scrollTo(0,0);
  if(n==4)loadTickets();
- if(n==5)loadOrders();
  if(n==3&&role=="admin")aGo(aSec);
 }
 
@@ -1118,7 +1115,7 @@ function showInfo(no){
   if(role!="admin"){alert("এই সিটের পেমেন্ট যাচাই চলছে (অ্যাপ্রুভের অপেক্ষায়)");return}
   api("orders/"+String(no).slice(1)).then(function(o){
    if(!o){alert("অর্ডারের তথ্য পাওয়া যায়নি");return}
-   alert("অপেক্ষমাণ অর্ডার"+(o.name?"\nনাম: "+o.name:"")+(o.refNo?"\nটিকিট নং: "+o.refNo:"")+"\nফোন: "+o.phone+"\nসিট: "+lbls(o.seats)+"\nভাড়া: "+o.fare+" টাকা\n"+o.method+" TrxID: "+o.trx+"\n\n'অর্ডার' ট্যাব থেকে অ্যাপ্রুভ বা রিজেক্ট করুন");
+   alert("অপেক্ষমাণ অর্ডার"+(o.name?"\nনাম: "+o.name:"")+(o.refNo?"\nটিকিট নং: "+o.refNo:"")+"\nফোন: "+o.phone+"\nসিট: "+lbls(o.seats)+"\nভাড়া: "+o.fare+" টাকা\n"+o.method+" TrxID: "+o.trx+"\n\nঅ্যাডমিন → ⋮ মেনু → 'অর্ডার' থেকে অ্যাপ্রুভ বা রিজেক্ট করুন");
   }).catch(err);
   return;
  }
@@ -1656,4 +1653,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
-</html>
+ </html>

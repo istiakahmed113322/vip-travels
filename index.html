@@ -109,6 +109,10 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .sr .acts select{width:auto;flex:1;min-width:110px;padding:7px;font-size:14px;margin:0}
 .sr .acts .small{margin:0}
 
+/* পারমিশন (অ্যাক্সেস) */
+.pmrow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.5);border:1px solid var(--line);font-size:15px;font-weight:600;color:var(--rani2)}
+.pmrow input{width:22px;height:22px;margin:0;flex:none}
+
 /* সিট প্ল্যান */
 .counts{display:flex;gap:8px;margin-top:12px;text-align:center;font-size:13px}
 .counts div{flex:1;background:var(--pink);border-radius:10px;padding:8px}
@@ -198,7 +202,7 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 #loginModal,#editModal{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media print{.card{background:#fff}}
 
-/* ===== অ্যাডমিন ৩-ডট মেনু (z-index ঠিক করা: এখন কার্ডের ওপরে আসবে) ===== */
+/* ===== অ্যাডমিন ৩-ডট মেনু ===== */
 #aTop{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7)}
 #aTitle{font-size:17px;color:var(--rani2)}
 #aDots{width:40px;height:40px;border:0;border-radius:12px;background:rgba(20,40,75,.92);color:#fff;font-size:22px;line-height:1}
@@ -218,7 +222,7 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 #maintOv .b3{width:180px;height:180px;background:#c0392b;top:45%;left:60%;opacity:.3;animation-delay:-2s}
 @keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
 #maintOv .mcard{position:relative;width:100%;max-width:380px;margin:auto;padding:26px 20px;border-radius:28px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
-#maintOv .mlogo{width:92px;height:92px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.35);animation:glow 3s ease-in-out infinite}
+#maintOv .mlogo{width:92px;height:92px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.35);animation:glow 3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
 #maintOv h2{margin:8px 0 10px;font-size:24px;color:var(--gold2)}
 #maintOv .mico{font-size:46px;margin-top:10px;display:inline-block;animation:mWiggle 2s ease-in-out infinite}
 @keyframes mWiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
@@ -240,13 +244,13 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
 <div id="maintOv">
  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
  <div class="mcard">
-  <img id="mLogo" class="mlogo" alt="ভিআইপি ট্রাভেলস" onerror="this.style.display='none'"><br>
+  <img id="mLogo" class="mlogo" alt="ভিআইপি ট্রাভেলস" onclick="maintTap()" onerror="this.style.display='none'"><br>
   <div class="mico">🛠️</div>
   <h2>ওয়েবসাইট মেইনটেনেন্সে আছে</h2>
   <p id="maintTxt"></p>
   <p class="mhelp">ওয়েবসাইট চালু করতে, সমস্যা জানাতে বা অভিযোগ করতে কল করুন</p>
-  <a class="mcall dev" href="tel:09697774025">📞 <span>ডেভেলপারের নাম্বারে কল করুন<small>09697774025</small></span></a>
-  <a class="mcall" href="tel:01713705304">☎️ <span>অ্যাডমিনকে কল করুন<small>01713-705304</small></span></a>
+  <a class="mcall dev" href="tel:09697774025">📞 <span>Call Developer<small>09697774025</small></span></a>
+  <a class="mcall" href="tel:01713705304">☎️ <span>Call Admin<small>01713-705304</small></span></a>
   <div class="mfoot">ভিআইপি ট্রাভেলস • অসুবিধার জন্য দুঃখিত</div>
  </div>
 </div>
@@ -356,14 +360,15 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
   <div id="aTop"><b id="aTitle">👥 ইউজার</b>
    <div style="position:relative"><button id="aDots" onclick="aMenu(event)">⋮</button>
     <div id="aMenu">
-     <button onclick="aGo('users')">👥 ইউজার</button>
-     <button onclick="aGo('order')">💳 অর্ডার</button>
-     <button onclick="aGo('route')">🛣️ রুট</button>
-     <button onclick="aGo('trip')">🚌 ট্রিপ</button>
-     <button onclick="aGo('sr')">🔔 স্টাফ অনুমোদন</button>
-     <button onclick="aGo('hire')">🧑‍💼 স্টাফ নিয়োগ</button>
-     <button onclick="aGo('cont')">📞 কাউন্টার নম্বর</button>
-     <button onclick="aGo('maint')">🛠️ মেইনটেনেন্স</button>
+     <button id="am_users" onclick="aGo('users')">👥 ইউজার</button>
+     <button id="am_order" onclick="aGo('order')">💳 অর্ডার</button>
+     <button id="am_route" onclick="aGo('route')">🛣️ রুট</button>
+     <button id="am_trip" onclick="aGo('trip')">🚌 ট্রিপ</button>
+     <button id="am_sr" onclick="aGo('sr')">🔔 স্টাফ অনুমোদন</button>
+     <button id="am_hire" onclick="aGo('hire')">🧑‍💼 স্টাফ নিয়োগ</button>
+     <button id="am_perm" onclick="aGo('perm')">🔐 অ্যাক্সেস (পারমিশন)</button>
+     <button id="am_cont" onclick="aGo('cont')">📞 কাউন্টার নম্বর</button>
+     <button id="am_maint" onclick="aGo('maint')">🛠️ মেইনটেনেন্স</button>
     </div>
    </div>
   </div>
@@ -421,6 +426,20 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
    <button class="btn green" onclick="setStaff()">সেভ করুন</button>
   </div>
 
+  <div class="card asec" id="a_perm">
+   <b>🔐 অ্যাকাউন্ট অনুযায়ী অ্যাক্সেস (পারমিশন)</b>
+   <div class="hint">যেকোনো কাস্টমার, কাউন্টার বা সুপারভাইজারের ফোন নম্বর দিয়ে খুঁজুন, তারপর কোন কোন কাজের অনুমতি দেবেন টিক দিয়ে সেভ করুন। টিক তুলে দিলে অ্যাক্সেস বন্ধ হয়ে যাবে। (অ্যাডমিনের সব অ্যাক্সেস সবসময় থাকে)</div>
+   <label>ফোন নম্বর<input id="pmPhone" type="tel" placeholder="01XXXXXXXXX"></label>
+   <button class="btn" onclick="permLoad()">🔎 খুঁজুন</button>
+   <div id="pmBox" style="display:none">
+    <div id="pmWho" style="margin-top:12px;font-size:14px"></div>
+    <div id="pmChecks"></div>
+    <button class="btn green" onclick="permSave()">অ্যাক্সেস সেভ করুন</button>
+   </div>
+   <div class="gh2">যাদের বিশেষ অ্যাক্সেস দেওয়া আছে</div>
+   <div id="pmList" style="margin-top:6px"></div>
+  </div>
+
   <div class="card asec" id="a_cont">
    <b>📞 কাউন্টারের যোগাযোগ নম্বর (সাপোর্ট বাটনে দেখাবে)</b>
    <label>ধরন<select id="cType" onchange="cTypeChange()"><option value="c">সাধারণ কাউন্টার</option><option value="m">মেইন কাউন্টার</option></select></label>
@@ -436,7 +455,7 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
    <div id="mStat" class="ok" style="margin-top:10px">✅ ওয়েবসাইট চালু আছে</div>
    <label>ভিজিটরদের যে বার্তা দেখাবে (ঐচ্ছিক)<input id="mMsg" placeholder="যেমন: রাত ১২টা পর্যন্ত সাইট বন্ধ থাকবে"></label>
    <button class="btn red" id="mBtn" onclick="toggleMaint()">🛠️ মেইনটেনেন্স চালু করুন</button>
-   <div class="hint">মেইনটেনেন্স চালু থাকলে সাধারণ ভিজিটর, কাস্টমার ও স্টাফ কেউ ওয়েবসাইট দেখতে পাবেন না — শুধু অ্যাডমিন দেখতে ও কাজ করতে পারবেন।<br><br>মেইনটেনেন্সের সময় অ্যাডমিন প্যানেলে ঢোকার লিংক:<br><b id="mLink" style="word-break:break-all"></b><br><br>ওই লিংকে ঢুকলে স্টাফ লগইনের পেজ আসবে; অ্যাডমিন হিসেবে লগইন করলে ওয়েবসাইট ও অ্যাডমিন প্যানেল আগের মতোই পাবেন।</div>
+   <div class="hint">মেইনটেনেন্স চালু থাকলে সাধারণ ভিজিটর, কাস্টমার ও স্টাফ কেউ ওয়েবসাইট দেখতে পাবেন না — শুধু অ্যাডমিন দেখতে ও কাজ করতে পারবেন।<br><br>আপনি আগে থেকে অ্যাডমিন হিসেবে লগইন থাকলে সাইট আগের মতোই চলবে। লগআউট অবস্থায় থাকলে মেইনটেনেন্স স্ক্রিনের <b>লোগোতে ৫ বার দ্রুত ট্যাপ করুন</b> — স্টাফ লগইন খুলবে, অ্যাডমিন হিসেবে ঢুকলে সাইট ও অ্যাডমিন প্যানেল পাবেন। (সাধারণ ভিজিটরদের কাছে কোনো লগইন অপশন দেখাবে না)</div>
   </div>
 
  </div>
@@ -500,18 +519,28 @@ var STATIC_GROUPS=[
 ];
 // ============================================================
 
+// ====== অ্যাকাউন্ট অনুযায়ী অ্যাক্সেসের তালিকা ======
+var PERM_LIST=[
+ ["editTicket","✏️ টিকিট এডিট করা"],
+ ["route","🛣️ রুট যোগ / এডিট / মুছা"],
+ ["trip","🚌 ট্রিপ যোগ / এডিট / মুছা"],
+ ["contact","📞 কাউন্টার নম্বর যোগ / এডিট / মুছা"]
+];
+// ============================================================
+
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var DOM="@vip.travel";
 var PW_KEY="vip#";
 var role="view",email="",uid="",idToken="",refreshTok="",authMode="cust";
 var routes={},trips={},seats={},contacts={},routeKeys=[],tripKeys=[],contactKeys=[];
 var curTrip="",curFrom=0,curTo=1,picked=[],curCheck="";
-var es={r:null,t:null,s:null,q:null,c:null,m:null};
+var es={r:null,t:null,s:null,q:null,c:null,m:null,p:null,u:null};
 var pendingStops=[];
 var editRid="",editTid="",editNo="";
 var ordersData={};
 var staffReqs={},staffList=[],staffTab="pending";
-var setts={},maintAsked=false;
+var setts={},maintTaps=0,maintTapT=null;
+var perms={},permsAll={},pmCur="";
 var MAINT_DEFAULT="আমাদের ওয়েবসাইটে এই মুহূর্তে রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। ধন্যবাদ।";
 DB=DB.replace(/\/+$/,"");
 
@@ -546,11 +575,36 @@ function validFroms(t){
  return r;
 }
 
+/* ---------- অ্যাক্সেস (পারমিশন) চেক ---------- */
+// অ্যাডমিনের সব অ্যাক্সেস থাকে; অন্যদের জন্য অ্যাডমিন যা চালু করেছেন শুধু সেটাই
+function can(p){return role=="admin"||(role!="view"&&!!perms&&perms[p]===true)}
+function anyPerm(){
+ if(role=="view")return false;
+ for(var i=0;i<PERM_LIST.length;i++){if(can(PERM_LIST[i][0]))return true}
+ return false;
+}
+function hasPanel(){return role=="admin"||anyPerm()}
+var SEC_NEED={route:"route",trip:"trip",cont:"contact"};
+function secAllowed(id){
+ if(role=="admin")return true;
+ return !!SEC_NEED[id]&&can(SEC_NEED[id]);
+}
+function aFirst(){
+ var l=["users","order","route","trip","sr","hire","perm","cont","maint"];
+ for(var i=0;i<l.length;i++){if(secAllowed(l[i]))return l[i]}
+ return "";
+}
+function aApply(){
+ ["users","order","route","trip","sr","hire","perm","cont","maint"].forEach(function(k){
+  var b=$("am_"+k);if(b)b.style.display=secAllowed(k)?"block":"none";
+ });
+}
+function deny(){alert("এই কাজের অনুমতি আপনার অ্যাকাউন্টে নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।")}
+
 /* ---------- মেইনটেনেন্স মোড ---------- */
-function isAdminHash(){return /^#\/?admin/i.test(location.hash)}
 function maintOn(){return !!(setts&&setts.maintenance===true)}
 function applyMaint(){
- var on=maintOn(),blocked=on&&role!="admin",adm=isAdminHash();
+ var on=maintOn(),blocked=on&&role!="admin";
  $("maintOv").className=blocked?"on":"";
  $("maintBar").style.display=(on&&role=="admin")?"block":"none";
  $("maintTxt").textContent=(setts&&setts.msg)||MAINT_DEFAULT;
@@ -560,9 +614,14 @@ function applyMaint(){
  $("mStat").textContent=on?"🛠️ ওয়েবসাইট এখন মেইনটেনেন্সে (বন্ধ) আছে":"✅ ওয়েবসাইট চালু আছে";
  $("mBtn").className=on?"btn green":"btn red";
  $("mBtn").textContent=on?"✅ ওয়েবসাইট চালু করুন (মেইনটেনেন্স বন্ধ)":"🛠️ মেইনটেনেন্স চালু করুন (ওয়েবসাইট বন্ধ)";
- $("mLink").textContent=location.origin+location.pathname+"#admin";
- // #admin লিংকে ঢুকলে ও লগইন না থাকলে নিজে থেকেই স্টাফ লগইন খুলবে
- if(blocked&&adm&&role=="view"&&!maintAsked){maintAsked=true;maintLogin()}
+ // নোট: মেইনটেনেন্সে আর নিজে থেকে লগইন পপআপ খোলে না
+}
+// মেইনটেনেন্স স্ক্রিনের লোগোতে ৫ বার ট্যাপ করলে শুধু তখনই স্টাফ লগইন খুলবে (অ্যাডমিনের জন্য গোপন পথ)
+function maintTap(){
+ maintTaps++;
+ clearTimeout(maintTapT);
+ maintTapT=setTimeout(function(){maintTaps=0},2500);
+ if(maintTaps>=5){maintTaps=0;maintLogin()}
 }
 function maintLogin(){
  if(role!="view")logout();
@@ -602,11 +661,6 @@ function startMaintPoll(){
  window.addEventListener("online",refreshMaint);
  window.addEventListener("pageshow",refreshMaint);
 }
-window.addEventListener("hashchange",function(){
- maintAsked=false;
- applyMaint();
- if(role=="admin"&&isAdminHash())show(3);
-});
 
 /* ---------- লোগো ও বাংলা কিউআর ছবি (টাকাসহ) ---------- */
 var qrImg=new Image(),logoImg=new Image(),qrOk=false,logoOk=false,lastAmt=0;
@@ -693,7 +747,16 @@ function restartListeners(){
  es.r=listen("routes",function(d){routes=d||{};drawRoutes()});
  es.t=listen("trips",function(d){trips=d||{};drawTrips()});
  es.c=listen("contacts",function(d){contacts=(d&&typeof d=="object")?d:{};drawContacts()});
- if(role=="admin")es.q=listen("staffReq",function(d){staffReqs=(d&&typeof d=="object")?d:{};drawStaffReq()});
+ if(role=="admin"){
+  es.q=listen("staffReq",function(d){staffReqs=(d&&typeof d=="object")?d:{};drawStaffReq()});
+  es.p=listen("perms",function(d){permsAll=(d&&typeof d=="object")?d:{};drawPermList()});
+ }else if(email&&role!="view"){
+  // নিজের অ্যাক্সেস অ্যাডমিন বদলালে সঙ্গে সঙ্গে ধরার জন্য
+  es.u=listen("perms/"+keyOf(email),function(d){
+   perms=(d&&typeof d=="object")?d:{};
+   applyRole();
+  });
+ }
  watchSeats();
 }
 
@@ -822,6 +885,7 @@ function drawContacts(){
  $("contactList").innerHTML=a||"কোনো নম্বর নেই";
 }
 function addContact(){
+ if(!can("contact")){deny();return}
  var n=$("cName").value.trim(),p=$("cPhone").value.trim(),ty=$("cType").value,pr=$("cParent").value;
  if(!n||!p){alert("কাউন্টারের নাম আর নম্বর দিন");return}
  var d={n:n,p:p};
@@ -829,6 +893,7 @@ function addContact(){
  api("contacts/"+ty+Date.now(),"PUT",d).then(function(){$("cName").value="";$("cPhone").value=""}).catch(err);
 }
 function editContact(i){
+ if(!can("contact")){deny();return}
  var id=contactKeys[i],c=contacts[id];
  if(!c)return;
  var n=prompt("কাউন্টারের নাম",c.n);
@@ -840,6 +905,7 @@ function editContact(i){
  api("contacts/"+id,"PATCH",{n:n,p:p}).catch(err);
 }
 function editStatic(sk){
+ if(!can("contact")){deny();return}
  var m=sk.slice(1).split("_"),it=STATIC_GROUPS[m[0]].items[m[1]],ov=contacts[sk]||{};
  var n=prompt("কাউন্টারের নাম",ov.n||it[0]);
  if(n===null)return;
@@ -850,6 +916,7 @@ function editStatic(sk){
  api("contacts/"+sk,"PUT",{n:n,p:p}).catch(err);
 }
 function editMain(sk){
+ if(!can("contact")){deny();return}
  var g=STATIC_GROUPS[sk.slice(1)],ov=contacts[sk]||{};
  var p=prompt(g.t+" মেইন কাউন্টারের নম্বর",ov.p||g.p);
  if(p===null)return;
@@ -858,25 +925,86 @@ function editMain(sk){
  api("contacts/"+sk,"PUT",{p:p}).catch(err);
 }
 function delStatic(sk){
+ if(!can("contact")){deny();return}
  if(confirm("এই নম্বরটি মুছবেন?"))api("contacts/"+sk,"PUT",{del:true}).catch(err);
 }
 function delContact(i){
+ if(!can("contact")){deny();return}
  if(confirm("এই নম্বরটি মুছবেন?"))api("contacts/"+contactKeys[i],"PUT",null).catch(err);
 }
 
 /* ---------- অ্যাডমিন ৩-ডট মেনু ---------- */
-var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স"};
-function aMenu(e){e.stopPropagation();var m=$("aMenu");m.style.display=m.style.display=="block"?"none":"block"}
+var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",perm:"🔐 অ্যাক্সেস (পারমিশন)",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স"};
+function aMenu(e){e.stopPropagation();aApply();var m=$("aMenu");m.style.display=m.style.display=="block"?"none":"block"}
 function aGo(id){
+ if(!secAllowed(id))id=aFirst();
+ if(!id)return;
  aSec=id;
- ["users","order","route","trip","sr","hire","cont","maint"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
+ aApply();
+ ["users","order","route","trip","sr","hire","perm","cont","maint"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
  $("aTitle").textContent=aNames[id];
  $("aMenu").style.display="none";
  if(id=="users")loadUsers();
  if(id=="order")loadOrders();
+ if(id=="perm")drawPermList();
  if(id=="maint"){$("mMsg").value=(setts&&setts.msg)||"";applyMaint()}
 }
 document.addEventListener("click",function(){$("aMenu").style.display="none"});
+
+/* ---------- অ্যাডমিন: অ্যাকাউন্ট অনুযায়ী অ্যাক্সেস ---------- */
+function permNames(o){
+ var n=[];
+ PERM_LIST.forEach(function(p){if(o&&o[p[0]]===true)n.push(p[1])});
+ return n;
+}
+function drawPermList(){
+ var box=$("pmList");if(!box||role!="admin")return;
+ var h="";
+ Object.keys(permsAll||{}).forEach(function(k){
+  var o=permsAll[k],n=permNames(o);
+  if(!n.length)return;
+  var ph=dispId(k.replace(/,/g,"."));
+  h+='<div class="row" style="align-items:flex-start"><span><b>'+esc(ph)+'</b><small>'+esc(n.join(" · "))+'</small></span><span class="bt"><button class="small ed" onclick="permOpen(\''+esc(ph)+'\')">বদলান</button></span></div>';
+ });
+ box.innerHTML=h||'<div style="color:#7a7058;font-size:14px">কাউকে বিশেষ অ্যাক্সেস দেওয়া নেই</div>';
+}
+function permOpen(ph){
+ aGo("perm");
+ $("pmPhone").value=ph;
+ permLoad();
+}
+async function permLoad(){
+ if(role!="admin")return;
+ var id=normId($("pmPhone").value);
+ if(!id||!isPhoneId(id)){alert("সঠিক ফোন নম্বর দিন (01XXXXXXXXX)");return}
+ try{
+  var key=keyOf(id),d=(await api("perms/"+key))||{};
+  pmCur=key;
+  var r=null;
+  try{r=await api("roles/"+key)}catch(e){}
+  var rn={admin:"অ্যাডমিন",counter:"কাউন্টার",sup:"সুপারভাইজার"};
+  $("pmWho").innerHTML='<b>'+esc(dispId(id))+'</b> · ভূমিকা: '+esc(rn[r]||"কাস্টমার")+(r=="admin"?'<br><small style="color:#7a7058">অ্যাডমিনের সব অ্যাক্সেস আগে থেকেই আছে</small>':'');
+  var h="";
+  PERM_LIST.forEach(function(p){
+   h+='<label class="pmrow"><input type="checkbox" id="pm_'+p[0]+'"'+(d[p[0]]===true?' checked':'')+'><span>'+esc(p[1])+'</span></label>';
+  });
+  $("pmChecks").innerHTML=h;
+  $("pmBox").style.display="block";
+ }catch(e){err()}
+}
+async function permSave(){
+ if(role!="admin"||!pmCur)return;
+ var d={},any=false;
+ PERM_LIST.forEach(function(p){
+  var c=$("pm_"+p[0]);
+  if(c&&c.checked){d[p[0]]=true;any=true}
+ });
+ try{
+  await api("perms/"+pmCur,"PUT",any?d:null);
+  alert(any?"অ্যাক্সেস সেভ হয়েছে":"সব অ্যাক্সেস বন্ধ করা হয়েছে");
+  $("pmBox").style.display="none";$("pmPhone").value="";pmCur="";
+ }catch(e){err()}
+}
 
 /* ---------- ভিজিটর ও ইউজার ট্র্যাকিং ---------- */
 function today(){return new Date().toISOString().slice(0,10)}
@@ -917,7 +1045,8 @@ async function loadUsers(){
  $("uVis").textContent=vs.length;$("uToday").textContent=tc;$("uCnt").textContent=a.length;
  var rn={customer:"কাস্টমার",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"অ্যাডমিন",pending:"স্টাফ (অপেক্ষমাণ)"},h="";
  a.forEach(function(x){
-  h+='<div class="row"><span><b>'+esc(x.name||"নাম নেই")+'</b> ('+esc(x.phone||"")+')<small>'+esc(rn[x.role]||"কাস্টমার")+' · সর্বশেষ: '+esc(x.time||"—")+'</small></span></div>';
+  h+='<div class="row"><span><b>'+esc(x.name||"নাম নেই")+'</b> ('+esc(x.phone||"")+')<small>'+esc(rn[x.role]||"কাস্টমার")+' · সর্বশেষ: '+esc(x.time||"—")+'</small></span>'+
+   (x.phone?'<span class="bt"><button class="small ed" onclick="permOpen(\''+esc(x.phone)+'\')">🔐 অ্যাক্সেস</button></span>':'')+'</div>';
  });
  box.innerHTML=h||"কোনো ইউজার নেই";
 }
@@ -942,6 +1071,12 @@ async function loadRole(){
  var r=null;
  try{r=await api("roles/"+keyOf(email))}catch(e){}
  role=(r==="admin"||r==="counter"||r==="sup")?r:"customer";
+ // এই অ্যাকাউন্টের বিশেষ অ্যাক্সেস পড়া
+ perms={};
+ try{
+  var pd=await api("perms/"+keyOf(email));
+  if(pd&&typeof pd=="object")perms=pd;
+ }catch(e){}
 }
 async function staffStatus(){
  try{
@@ -1023,7 +1158,7 @@ async function doLogin(){
    await loadRole();
    var gs=await staffStatus();
    if(gs=="pending"||gs=="rejected"){
-    idToken="";refreshTok="";email="";uid="";role="view";
+    idToken="";refreshTok="";email="";uid="";role="view";perms={};
     msg=gs=="pending"?"আপনার অ্যাকাউন্ট এখনো অ্যাডমিনের অনুমোদনের অপেক্ষায় (Pending Approval) আছে। অনুমোদন হলে লগইন করতে পারবেন।":"আপনার স্টাফ অ্যাকাউন্টের অনুরোধ বাতিল (Reject) করা হয়েছে। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।";
     throw new Error("x");
    }
@@ -1031,7 +1166,6 @@ async function doLogin(){
   }
   $("lpass").value="";
   closeLogin();picked=[];trackUser();applyRole();restartListeners();
-  if(role=="admin"&&isAdminHash())show(3);
  }catch(e){
   if(okMsg){
    $("lpass").value="";$("lname").value="";
@@ -1046,7 +1180,7 @@ async function doLogin(){
  $("loginGo").disabled=false;
 }
 function logout(){
- idToken="";refreshTok="";email="";uid="";role="view";picked=[];ordersData={};staffReqs={};staffList=[];
+ idToken="";refreshTok="";email="";uid="";role="view";picked=[];ordersData={};staffReqs={};staffList=[];perms={};permsAll={};pmCur="";
  try{localStorage.removeItem("rt")}catch(e){}
  $("ticketArea").innerHTML="";$("checkResult").innerHTML="";$("tkList").innerHTML="";$("tkSum").innerHTML="";$("orList").innerHTML="";$("orSum").innerHTML="";
  closeEdit();
@@ -1055,11 +1189,12 @@ function logout(){
 }
 function applyRole(){
  var names={view:"দর্শক",customer:"কাস্টমার",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"সুপার অ্যাডমিন"};
+ var panel=hasPanel();
  $("roleTxt").textContent=names[role]+(email?" · "+dispId(email):"");
  $("loginBtn").textContent=role=="view"?"🔒 লগইন":"🚪 লগআউট";
- $("n3").style.display=role=="admin"?"":"none";
+ $("n3").style.display=panel?"":"none";
  $("n4").style.display=role=="view"?"none":"";
- $("adminBox").style.display=role=="admin"?"block":"none";
+ $("adminBox").style.display=panel?"block":"none";
  $("saleBox").style.display="block";
  $("guestHint").style.display=role=="view"?"block":"none";
  $("blockBtn").style.display=role=="admin"?"block":"none";
@@ -1071,8 +1206,10 @@ function applyRole(){
   if(!$("pphone").value)$("pphone").value=dispId(email);
   if(!$("pname").value){try{$("pname").value=localStorage.getItem("pn")||""}catch(e){}}
  }
+ aApply();
  if(role=="view"&&$("s4").className=="on")show(1);
- if(role!="admin"&&$("s3").className=="on")show(1);
+ if(!panel&&$("s3").className=="on")show(1);
+ if(panel&&$("s3").className=="on"&&!secAllowed(aSec))aGo(aFirst());
  applyMaint();
  drawPlan();
 }
@@ -1083,7 +1220,7 @@ function show(n){
  }
  window.scrollTo(0,0);
  if(n==4)loadTickets();
- if(n==3&&role=="admin")aGo(aSec);
+ if(n==3&&hasPanel())aGo(aSec);
 }
 
 /* ---------- রুট ও ট্রিপ ---------- */
@@ -1301,7 +1438,7 @@ function showInfo(no){
    if(confirm(m+"\n\nOK = এই টিকিট বাতিল করে সিট ফাঁকা করবেন?\nCancel = পরের ধাপে এডিটের অপশন"))cancelTicket(t);
    else if(confirm("এই টিকিট এডিট করবেন?"))editTicket(t.no);
   }
-  else if(role=="counter"){if(confirm(m+"\n\nএই টিকিট এডিট করবেন?"))editTicket(t.no)}
+  else if(can("editTicket")){if(confirm(m+"\n\nএই টিকিট এডিট করবেন?"))editTicket(t.no)}
   else alert(m);
  }).catch(err);
 }
@@ -1554,7 +1691,7 @@ async function checkTicket(){
  else h='<div class="ok">✅ টিকিট আসল</div>';
  h+=ticketHTML(t,false);
  if(!t.cancelled&&!t.used&&canMark())h+='<button class="btn green" onclick="markUsed()">ব্যবহৃত হিসেবে চিহ্নিত করুন</button>';
- if(isDirect())h+='<button class="btn" onclick="editTicket(\''+esc(no)+'\')">✏️ টিকিট এডিট করুন</button>';
+ if(can("editTicket"))h+='<button class="btn" onclick="editTicket(\''+esc(no)+'\')">✏️ টিকিট এডিট করুন</button>';
  box.innerHTML=h;
 }
 function markUsed(){
@@ -1563,7 +1700,7 @@ function markUsed(){
 
 /* ---------- টিকিট এডিট ---------- */
 async function editTicket(no){
- if(!isDirect())return;
+ if(!can("editTicket")){deny();return}
  try{
   var t=await api("tickets/"+no);
   if(!t){alert("টিকিটের তথ্য পাওয়া যায়নি");return}
@@ -1584,7 +1721,7 @@ function closeEdit(){
  editNo="";
 }
 async function saveTicketEdit(){
- if(!isDirect()||!editNo)return;
+ if(!can("editTicket")||!editNo)return;
  var ph=$("etPhone").value.trim(),fare=parseInt($("etFare").value,10);
  if(!ph){$("etErr").textContent="ফোন নম্বর দিন";return}
  if(!fare||fare<1){$("etErr").textContent="সঠিক ভাড়া দিন";return}
@@ -1616,7 +1753,7 @@ async function loadTickets(){
    if(!t.cancelled)sum+=+t.fare||0;
    var st=t.cancelled?"🚫 বাতিল":t.used?"⚠️ ব্যবহৃত":"✅ সক্রিয়";
    var btns='<button class="small ed" onclick="openTk(\''+esc(t.no)+'\')">দেখুন</button>';
-   if(isDirect())btns+='<button class="small gr" onclick="editTicket(\''+esc(t.no)+'\')">✏️ এডিট</button>';
+   if(can("editTicket"))btns+='<button class="small gr" onclick="editTicket(\''+esc(t.no)+'\')">✏️ এডিট</button>';
    h+='<div class="row"><span><b>'+esc(t.no)+'</b>'+(t.name?' · '+esc(t.name):'')+' ('+esc(t.phone)+')<small>'+esc(t.from)+' → '+esc(t.to)+' · সিট '+esc(lbls(t.seats))+' · '+esc(t.fare)+' টাকা'+(t.refNo?' · টিকিট নং '+esc(t.refNo):'')+'<br>'+esc(t.time||"")+(canMark()?' · কেটেছেন: '+esc(dispId(t.by||"")):'')+' · '+st+'</small></span><span class="bt" style="flex-direction:column;gap:6px">'+btns+'</span></div>';
   });
   $("tkSum").innerHTML=a.length?'মোট টিকিট: <b>'+a.length+'</b> · মোট ভাড়া: <b>'+sum+' টাকা</b>':"";
@@ -1627,6 +1764,7 @@ function openTk(no){$("cno").value=no;show(2);checkTicket()}
 
 /* ---------- অ্যাডমিন: রুট ---------- */
 function makeFareInputs(){
+ if(!can("route")){deny();return}
  var st=$("rStops").value.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean);
  if(st.length<2){alert("কমপক্ষে দুটো স্টপ লিখুন");return}
  pendingStops=st;
@@ -1640,6 +1778,7 @@ function makeFareInputs(){
  $("rSaveBox").style.display="block";
 }
 function saveRoute(){
+ if(!can("route")){deny();return}
  var st=pendingStops,n=st.length,fares={},cnt=0,i,j;
  if(n<2){alert("আগে ভাড়ার ঘর তৈরি করুন");return}
  for(i=0;i<n;i++){
@@ -1666,9 +1805,11 @@ function saveRoute(){
  }).catch(err);
 }
 function delRoute(i){
+ if(!can("route")){deny();return}
  if(confirm("রুটটি মুছবেন?"))api("routes/"+routeKeys[i],"PUT",null).catch(err);
 }
 function editRoute(i){
+ if(!can("route")){deny();return}
  var r=routes[routeKeys[i]];if(!r)return;
  editRid=routeKeys[i];
  $("rStops").value=(r.stops||[]).join(", ");
@@ -1687,6 +1828,7 @@ function cancelRouteEdit(){
 
 /* ---------- অ্যাডমিন: ট্রিপ ---------- */
 function addTrip(){
+ if(!can("trip")){deny();return}
  if(editTid){saveTripEdit();return}
  var r=routes[routeKeys[+$("tRoute").value]];
  if(!r){alert("আগে একটি রুট যোগ করুন");return}
@@ -1696,11 +1838,13 @@ function addTrip(){
  api("trips/t"+Date.now(),"PUT",t).then(function(){$("tBus").value="";$("tDepart").value=""}).catch(err);
 }
 function delTrip(i){
+ if(!can("trip")){deny();return}
  if(!confirm("ট্রিপ ও তার সিট প্ল্যান মুছবেন?"))return;
  var id=tripKeys[i];
  api("seats/"+id,"PUT",null).then(function(){return api("trips/"+id,"PUT",null)}).catch(err);
 }
 function editTrip(i){
+ if(!can("trip")){deny();return}
  var t=trips[tripKeys[i]];if(!t)return;
  editTid=tripKeys[i];
  drawRoutes();
@@ -1717,6 +1861,7 @@ function cancelTripEdit(){
  $("tCancel").style.display="none";
 }
 function saveTripEdit(){
+ if(!can("trip")){deny();return}
  var t=trips[editTid];if(!t){cancelTripEdit();return}
  var rows=parseInt($("tRows").value,10)||10;
  if(rows<1)rows=1;if(rows>26)rows=26;
@@ -1816,12 +1961,11 @@ async function init(){
    }
   }
  }catch(e){
-  idToken="";refreshTok="";email="";uid="";role="view";
+  idToken="";refreshTok="";email="";uid="";role="view";perms={};
  }
  // মেইনটেনেন্সের অবস্থা আগে থেকে একবার পড়ে নেওয়া (যাতে সাইট ঝলকে না দেখা যায়)
  try{var sd=await api("settings");setts=(sd&&typeof sd=="object")?sd:{}}catch(e){}
  applyRole();
- if(role=="admin"&&isAdminHash())show(3);
  restartListeners();
  startMaintPoll();
  track();
@@ -1832,4 +1976,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
-    </html>
+ </html>

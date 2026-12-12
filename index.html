@@ -6,7 +6,6 @@
 <title>ভিআইপি ট্রাভেলস - সিট প্ল্যান ও টিকিট</title>
 <meta name="theme-color" content="#14284b">
 <link rel="icon" href="logo.png">
-
 <style>
 :root{--rani:#1f3a5f;--rani2:#14284b;--pink:#f5eedb;--pink2:#e8d9b0;--bg:#f7f3ea;--red:#9b1c31;--line:#d9cdb0;--ink:#1c1c28;--gold:#c9a227;--gold2:#e6c35c}
 *{box-sizing:border-box}
@@ -15,12 +14,12 @@ header{background:linear-gradient(135deg,#0f1f3d,#1f3a5f 60%,#2c4f7c);color:#fff
 header h1{margin:6px 0 2px;font-size:24px;letter-spacing:.5px}
 header h1 span{color:var(--gold2)}
 header p{margin:0;font-size:12px;color:#e9dfc0}
-.hlogo{width:78px;height:78px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.4);animation:glow 3s ease-in-out infinite}
+.hlogo{width:78px;height:78px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block;margin:0 auto;box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.4)}
 #loginBtn{position:absolute;right:8px;top:8px;border:1px solid var(--gold2);border-radius:8px;padding:6px 10px;font-size:12px;background:rgba(201,162,39,.18);color:#fff;font-family:inherit}
-#status{position:absolute;left:10px;top:10px;font-size:12px;animation:blink 2s infinite}
+#status{position:absolute;left:10px;top:10px;font-size:12px}
 
-/* নিচের ভাসমান কাচের নেভিগেশন বার */
-nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;display:flex;align-items:flex-end;justify-content:space-around;gap:2px;padding:8px 4px 6px;border-radius:28px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(20,40,75,.18),inset 0 1px 0 rgba(255,255,255,.45)}
+/* নিচের ভাসমান নেভিগেশন বার */
+nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;display:flex;align-items:flex-end;justify-content:space-around;gap:2px;padding:8px 4px 6px;border-radius:28px;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(20,40,75,.18),inset 0 1px 0 rgba(255,255,255,.45)}
 nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:transparent;font-family:inherit;font-size:11px;font-weight:600;color:var(--rani2);text-shadow:0 0 6px rgba(255,255,255,.9);position:relative;-webkit-tap-highlight-color:transparent}
 nav button .ic{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-style:normal;font-size:21px;transition:transform .25s,background .25s,box-shadow .25s}
 nav button span.t{white-space:nowrap;transition:transform .25s}
@@ -65,10 +64,10 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 #editModal .card{margin:auto;width:100%;max-width:360px}
 #loginErr,#etErr{color:#a31f1f;font-weight:bold;font-size:14px;margin-top:10px}
 .paybox{margin-top:14px;padding:12px;border-radius:12px;background:var(--pink);border:1.5px solid var(--gold);font-size:15px;line-height:1.6}
-.badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:bold;margin-left:3px;animation:pulse 1.4s infinite}
+.badge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:bold;margin-left:3px}
 
 /* সাপোর্ট বাটন */
-#supBtn{position:fixed;right:16px;bottom:104px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14284b;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25;animation:ring 2.4s infinite}
+#supBtn{position:fixed;right:16px;bottom:104px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#14284b;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:25}
 #supPanel{display:none;position:fixed;right:10px;bottom:172px;width:min(300px,calc(100% - 20px));max-height:42vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:14px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:25;padding:8px}
 #supPanel .sh{font-weight:bold;font-size:14px;color:var(--rani2);padding:0 2px 6px;border-bottom:2px solid var(--gold);margin-bottom:4px}
 .gh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--rani);color:#fff;font-weight:bold;font-size:13px;border-bottom:2px solid var(--gold);cursor:pointer}
@@ -128,11 +127,11 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .seat:hover{transform:translateY(-2px) scale(1.05)}
 .seat.booked{background:var(--red);border-color:#6d1020;color:#fff}
 .seat.block{background:#9aa5bd;border-color:#6b7488;color:#fff}
-.seat.pick{background:var(--gold);border-color:#8a6d0f;color:#14284b;animation:pop .25s}
+.seat.pick{background:var(--gold);border-color:#8a6d0f;color:#14284b}
 .legend .seat{display:inline-block;flex:none;max-width:none;width:16px;height:16px;border-radius:4px;vertical-align:middle;margin:0 3px 0 8px;border-width:1px}
 
 /* টিকিট */
-.ticket{margin-top:18px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden;animation:slide .45s ease}
+.ticket{margin-top:18px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden}
 .tk-top{background:linear-gradient(135deg,#0f1f3d,#1f3a5f);color:#fff;padding:14px;text-align:center;border-bottom:4px solid var(--gold)}
 .tklogo{width:58px;height:58px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;display:block;margin:0 auto 6px}
 .tk-brand{font-size:22px;font-weight:bold}
@@ -142,7 +141,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .tk-route div{text-align:center}
 .tk-route small{display:block;font-size:12px;color:#7a7058}
 .tk-route b{font-size:22px;color:var(--rani2)}
-.tk-route .arrow{font-size:26px;color:var(--gold);animation:nudge 1.4s ease-in-out infinite}
+.tk-route .arrow{font-size:26px;color:var(--gold)}
 .tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;padding:14px}
 .tk-grid small{display:block;font-size:11px;color:#7a7058}
 .tk-grid b{font-size:15px}
@@ -165,14 +164,6 @@ footer .fcopy{font-size:13px;color:#444;line-height:1.7}
 footer .fdev{margin-top:4px;font-size:12px;color:#666}
 footer .fdev a{color:var(--rani2);font-weight:700;text-decoration:none}
 
-@keyframes glow{0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 6px rgba(201,162,39,.4)}50%{box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(230,195,92,.9)}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
-@keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-@keyframes ring{0%{box-shadow:0 0 0 0 rgba(201,162,39,.7)}70%{box-shadow:0 0 0 16px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-@keyframes slide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
-
 @media print{
  body *{visibility:hidden}
  #ticketBox,#ticketBox *{visibility:visible}
@@ -181,54 +172,46 @@ footer .fdev a{color:var(--rani2);font-weight:700;text-decoration:none}
  .tk-cut i{background:#fff}
 }
 
-/* ===== গ্লাস / অ্যাপেল স্টাইল (সব কিছু নেভ বারের সাথে মিলিয়ে) ===== */
+/* ===== হালকা স্টাইল (দ্রুত চলার জন্য) ===== */
 body{background:linear-gradient(160deg,#cfdcf0 0%,#f7f3ea 45%,#ecdcae 100%) fixed;min-height:100vh}
 header{border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(20,40,75,.25)}
-.card,.bus2,footer,#supPanel{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(20,40,75,.12),inset 0 1px 0 rgba(255,255,255,.7)}
-.tc,.sr,.paybox,.segfare,.counts div,.hint{background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.7)}
-.tc.sel{border-color:var(--gold);background:rgba(245,238,219,.75)}
-input,select{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 3px rgba(20,40,75,.08)}
-.btn{border:1px solid rgba(255,255,255,.35);border-radius:14px;box-shadow:0 6px 16px rgba(20,40,75,.25),inset 0 1px 0 rgba(255,255,255,.3)}
-.seat{background:rgba(255,255,255,.65)}
+.card,.bus2,footer,#supPanel{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(20,40,75,.10)}
+.tc,.sr,.paybox,.segfare,.counts div,.hint{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.7)}
+.tc.sel{border-color:var(--gold);background:rgba(245,238,219,.9)}
+input,select{background:#fff;border:1px solid #d9cdb0}
+.btn{border:1px solid rgba(255,255,255,.35);border-radius:14px}
+.seat{background:#fff}
 .seat.booked{background:var(--red)}
 .seat.block{background:#9aa5bd}
 .seat.pick{background:var(--gold)}
-.srtabs button{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8)}
+.srtabs button{background:#fff;border:1px solid #d9cdb0}
 .srtabs button.on{background:var(--rani)}
 .row{border-bottom-color:rgba(20,40,75,.1)}
 .small{border-radius:10px}
-.cc{background:rgba(255,255,255,.55)}
-nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);background:rgba(255,255,255,.35)}
-#loginModal,#editModal{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cc{background:#fff}
 @media print{.card{background:#fff}}
 
 /* ===== অ্যাডমিন ৩-ডট মেনু ===== */
-#aTop{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7)}
+#aTop{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.7)}
 #aTitle{font-size:17px;color:var(--rani2)}
 #aDots{width:40px;height:40px;border:0;border-radius:12px;background:rgba(20,40,75,.92);color:#fff;font-size:22px;line-height:1}
-#aMenu{display:none;position:absolute;right:0;top:46px;min-width:210px;z-index:60;padding:6px;border-radius:16px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,40,75,.3)}
+#aMenu{display:none;position:absolute;right:0;top:46px;min-width:210px;z-index:60;padding:6px;border-radius:16px;background:rgba(255,255,255,.98);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,40,75,.3)}
 #aMenu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:10px;background:transparent;font-family:inherit;font-size:15px;color:var(--rani2)}
 #aMenu button:active{background:var(--pink2)}
 .asec{display:none;margin-top:0!important;position:relative;z-index:1}
 .asec.on{display:block}
 
 /* ===== মেইনটেনেন্স মোড ===== */
-#maintOv{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(135deg,#0f1f3d,#1d3a6b,#0f1f3d);background-size:300% 300%;animation:mBg 12s ease infinite;color:#fff;text-align:center;padding:20px;overflow:auto;align-items:center;justify-content:center}
+#maintOv{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:100;background:linear-gradient(135deg,#0f1f3d,#1d3a6b,#0f1f3d);color:#fff;text-align:center;padding:20px;overflow:auto;align-items:center;justify-content:center}
 #maintOv.on{display:flex}
-@keyframes mBg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-#maintOv .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:mFloat 9s ease-in-out infinite;pointer-events:none}
-#maintOv .b1{width:260px;height:260px;background:#e6c35c;top:-60px;left:-60px}
-#maintOv .b2{width:300px;height:300px;background:#3b6fd1;bottom:-80px;right:-80px;animation-delay:-4s}
-#maintOv .b3{width:180px;height:180px;background:#c0392b;top:45%;left:60%;opacity:.3;animation-delay:-2s}
-@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
-#maintOv .mcard{position:relative;width:100%;max-width:380px;margin:auto;padding:26px 20px;border-radius:28px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
-#maintOv .mlogo{width:92px;height:92px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.35);animation:glow 3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#maintOv .blob{display:none}
+#maintOv .mcard{position:relative;width:100%;max-width:380px;margin:auto;padding:26px 20px;border-radius:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+#maintOv .mlogo{width:92px;height:92px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold),0 8px 24px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
 #maintOv h2{margin:8px 0 10px;font-size:24px;color:var(--gold2)}
-#maintOv .mico{font-size:46px;margin-top:10px;display:inline-block;animation:mWiggle 2s ease-in-out infinite}
-@keyframes mWiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+#maintOv .mico{font-size:46px;margin-top:10px;display:inline-block}
 #maintOv p#maintTxt{margin:0 0 16px;padding:12px 14px;border-radius:14px;font-size:16px;line-height:1.7;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
 #maintOv .mhelp{font-size:14px;opacity:.9;margin:0 0 6px}
-#maintOv a.mcall{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px 0 0;padding:12px 14px;border-radius:16px;text-decoration:none;font-size:16px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,background .15s}
+#maintOv a.mcall{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px 0 0;padding:12px 14px;border-radius:16px;text-decoration:none;font-size:16px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);transition:transform .15s,background .15s}
 #maintOv a.mcall:active{transform:scale(.97);background:rgba(255,255,255,.28)}
 #maintOv a.mcall.dev{background:linear-gradient(135deg,rgba(230,195,92,.9),rgba(201,162,39,.9));color:#14284b;border-color:rgba(255,255,255,.6)}
 #maintOv a.mcall small{display:block;font-weight:400;font-size:13px;opacity:.85}
@@ -614,7 +597,6 @@ function applyMaint(){
  $("mStat").textContent=on?"🛠️ ওয়েবসাইট এখন মেইনটেনেন্সে (বন্ধ) আছে":"✅ ওয়েবসাইট চালু আছে";
  $("mBtn").className=on?"btn green":"btn red";
  $("mBtn").textContent=on?"✅ ওয়েবসাইট চালু করুন (মেইনটেনেন্স বন্ধ)":"🛠️ মেইনটেনেন্স চালু করুন (ওয়েবসাইট বন্ধ)";
- // নোট: মেইনটেনেন্সে আর নিজে থেকে লগইন পপআপ খোলে না
 }
 // মেইনটেনেন্স স্ক্রিনের লোগোতে ৫ বার ট্যাপ করলে শুধু তখনই স্টাফ লগইন খুলবে (অ্যাডমিনের জন্য গোপন পথ)
 function maintTap(){
@@ -655,11 +637,9 @@ async function refreshMaint(){
 }
 function startMaintPoll(){
  if(maintPoll)return;
- maintPoll=setInterval(refreshMaint,8000);
+ maintPoll=setInterval(function(){if(!document.hidden)refreshMaint()},8000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshMaint()});
- window.addEventListener("focus",refreshMaint);
  window.addEventListener("online",refreshMaint);
- window.addEventListener("pageshow",refreshMaint);
 }
 
 /* ---------- লোগো ও বাংলা কিউআর ছবি (টাকাসহ) ---------- */
@@ -674,6 +654,8 @@ $("mLogo").src=LOGO_IMG;
 function drawBQR(amt){
  lastAmt=amt;
  var cv=$("bqrCanvas");if(!cv)return;
+ // পেমেন্ট বক্স লুকানো থাকলে (কাউন্টার/অ্যাডমিন) আঁকার দরকার নেই
+ if(isDirect())return;
  var W=600,top=150,qw=0,qh=200;
  if(qrOk){
   var k=Math.min(480/qrImg.naturalWidth,560/qrImg.naturalHeight);
@@ -728,34 +710,40 @@ async function api(path,method,body,retry){
  if(!r.ok)throw new Error("HTTP "+r.status);
  return r.json();
 }
-function listen(path,cb){
- var s=new EventSource(url(path)),t=null;
- function go(){api(path).then(function(d){setStatus(true);cb(d)}).catch(function(){setStatus(false)})}
- function ev(){clearTimeout(t);t=setTimeout(go,120)}
- s.addEventListener("put",ev);
- s.addEventListener("patch",ev);
- s.addEventListener("auth_revoked",function(){if(refreshTok)refreshToken().catch(function(){})});
- s.onerror=function(){setStatus(false)};
- return s;
+// লাইভ কানেকশন (EventSource) বাদ — এর বদলে নির্দিষ্ট সময় পর পর ডাটা আনা হয়; ডাটা বদলালে তবেই স্ক্রিন আঁকা হয়
+function listen(path,cb,ms){
+ var stop=false,busy=false,last=null;
+ function go(){
+  if(stop||busy||document.hidden)return;
+  busy=true;
+  api(path).then(function(d){
+   setStatus(true);
+   var j=JSON.stringify(d===undefined?null:d);
+   if(j!==last){last=j;cb(d)}
+  }).catch(function(){setStatus(false)}).then(function(){busy=false});
+ }
+ go();
+ var t=setInterval(go,ms||6000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&!stop)go()});
+ return {close:function(){stop=true;clearInterval(t)}};
 }
 function closeAll(){
  for(var k in es){if(es[k]){es[k].close();es[k]=null}}
 }
 function restartListeners(){
  closeAll();
- es.m=listen("settings",function(d){setts=(d&&typeof d=="object")?d:{};applyMaint()});
- es.r=listen("routes",function(d){routes=d||{};drawRoutes()});
- es.t=listen("trips",function(d){trips=d||{};drawTrips()});
- es.c=listen("contacts",function(d){contacts=(d&&typeof d=="object")?d:{};drawContacts()});
+ es.r=listen("routes",function(d){routes=d||{};drawRoutes()},30000);
+ es.t=listen("trips",function(d){trips=d||{};drawTrips()},12000);
+ es.c=listen("contacts",function(d){contacts=(d&&typeof d=="object")?d:{};drawContacts()},30000);
  if(role=="admin"){
-  es.q=listen("staffReq",function(d){staffReqs=(d&&typeof d=="object")?d:{};drawStaffReq()});
-  es.p=listen("perms",function(d){permsAll=(d&&typeof d=="object")?d:{};drawPermList()});
+  es.q=listen("staffReq",function(d){staffReqs=(d&&typeof d=="object")?d:{};drawStaffReq()},10000);
+  es.p=listen("perms",function(d){permsAll=(d&&typeof d=="object")?d:{};drawPermList()},20000);
  }else if(email&&role!="view"){
-  // নিজের অ্যাক্সেস অ্যাডমিন বদলালে সঙ্গে সঙ্গে ধরার জন্য
+  // নিজের অ্যাক্সেস অ্যাডমিন বদলালে ধরার জন্য
   es.u=listen("perms/"+keyOf(email),function(d){
    perms=(d&&typeof d=="object")?d:{};
    applyRole();
-  });
+  },15000);
  }
  watchSeats();
 }
@@ -1340,7 +1328,7 @@ function watchSeats(){
   if(p!=="seats/"+curTrip)return;
   seats=d||{};
   drawPlan();
- });
+ },4000);
 }
 
 /* ---------- সিট প্ল্যান ---------- */
@@ -1946,6 +1934,8 @@ async function setStaff(){
 /* ---------- শুরু ---------- */
 async function init(){
  applyRole();
+ // আগে সাইটের ডাটা আনা শুরু (লগইন যাচাইয়ের জন্য অপেক্ষা না করে), যাতে সাদা স্ক্রিন কম থাকে
+ restartListeners();
  try{
   var rt=null;
   try{rt=localStorage.getItem("rt")}catch(e){}
@@ -1963,7 +1953,6 @@ async function init(){
  }catch(e){
   idToken="";refreshTok="";email="";uid="";role="view";perms={};
  }
- // মেইনটেনেন্সের অবস্থা আগে থেকে একবার পড়ে নেওয়া (যাতে সাইট ঝলকে না দেখা যায়)
  try{var sd=await api("settings");setts=(sd&&typeof sd=="object")?sd:{}}catch(e){}
  applyRole();
  restartListeners();
@@ -1976,4 +1965,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
- </html>
+    </html>

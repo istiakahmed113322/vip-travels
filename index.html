@@ -20,7 +20,7 @@ header p{margin:0;font-size:12px;color:#e9dfc0}
 #status{position:absolute;left:10px;top:10px;font-size:12px;animation:blink 2s infinite}
 
 /* নিচের ভাসমান কাচের নেভিগেশন বার */
-nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;display:flex;align-items:flex-end;justify-content:space-around;gap:2px;padding:8px 4px 6px;border-radius:28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(20,40,75,.18),inset 0 1px 0 rgba(255,255,255,.45)}
+nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;display:flex;align-items:flex-end;justify-content:space-around;gap:2px;padding:8px 4px 6px;border-radius:28px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(20,40,75,.18),inset 0 1px 0 rgba(255,255,255,.45)}
 nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:transparent;font-family:inherit;font-size:11px;font-weight:600;color:var(--rani2);text-shadow:0 0 6px rgba(255,255,255,.9);position:relative;-webkit-tap-highlight-color:transparent}
 nav button .ic{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-style:normal;font-size:21px;transition:transform .25s,background .25s,box-shadow .25s}
 nav button span.t{white-space:nowrap;transition:transform .25s}
@@ -178,10 +178,10 @@ footer .fdev a{color:var(--rani2);font-weight:700;text-decoration:none}
 }
 
 /* ===== গ্লাস / অ্যাপেল স্টাইল (সব কিছু নেভ বারের সাথে মিলিয়ে) ===== */
-body{background:linear-gradient(160deg,#cfdcf0 0%,#f7f3ea 45%,#ecdcae 100%);min-height:100vh}
+body{background:linear-gradient(160deg,#cfdcf0 0%,#f7f3ea 45%,#ecdcae 100%) fixed;min-height:100vh}
 header{border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(20,40,75,.25)}
-.card,.bus2,footer,#supPanel{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(20,40,75,.12),inset 0 1px 0 rgba(255,255,255,.7)}
-.tc,.sr,.paybox,.segfare,.counts div,.hint{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.7)}
+.card,.bus2,footer,#supPanel{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(20,40,75,.12),inset 0 1px 0 rgba(255,255,255,.7)}
+.tc,.sr,.paybox,.segfare,.counts div,.hint{background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.7)}
 .tc.sel{border-color:var(--gold);background:rgba(245,238,219,.75)}
 input,select{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 3px rgba(20,40,75,.08)}
 .btn{border:1px solid rgba(255,255,255,.35);border-radius:14px;box-shadow:0 6px 16px rgba(20,40,75,.25),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -194,17 +194,15 @@ input,select{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.
 .row{border-bottom-color:rgba(20,40,75,.1)}
 .small{border-radius:10px}
 .cc{background:rgba(255,255,255,.55)}
-nav{background:rgba(255,255,255,.92)}
-#loginModal,#editModal{}
-button{touch-action:manipulation}
-.hlogo,#status,#supBtn,.tk-route .arrow{animation:none}
+nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);background:rgba(255,255,255,.35)}
+#loginModal,#editModal{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media print{.card{background:#fff}}
 
 /* ===== অ্যাডমিন ৩-ডট মেনু (z-index ঠিক করা: এখন কার্ডের ওপরে আসবে) ===== */
-#aTop{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7)}
+#aTop{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:16px;background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7)}
 #aTitle{font-size:17px;color:var(--rani2)}
 #aDots{width:40px;height:40px;border:0;border-radius:12px;background:rgba(20,40,75,.92);color:#fff;font-size:22px;line-height:1}
-#aMenu{display:none;position:absolute;right:0;top:46px;min-width:210px;z-index:60;padding:6px;border-radius:16px;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,40,75,.3)}
+#aMenu{display:none;position:absolute;right:0;top:46px;min-width:210px;z-index:60;padding:6px;border-radius:16px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(20,40,75,.3)}
 #aMenu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:10px;background:transparent;font-family:inherit;font-size:15px;color:var(--rani2)}
 #aMenu button:active{background:var(--pink2)}
 .asec{display:none;margin-top:0!important;position:relative;z-index:1}
@@ -403,7 +401,7 @@ button{touch-action:manipulation}
 <div id="supPanel">
  <div class="sh">📞 যোগাযোগ করুন</div>
  <div id="supList"></div>
-    </div><script>
+ </div><script>
 var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
@@ -497,7 +495,7 @@ function validFroms(t){
 }
 
 /* ---------- লোগো ও বাংলা কিউআর ছবি (টাকাসহ) ---------- */
-var qrTimer=0,qrImg=new Image(),logoImg=new Image(),qrOk=false,logoOk=false,lastAmt=0;
+var qrImg=new Image(),logoImg=new Image(),qrOk=false,logoOk=false,lastAmt=0;
 qrImg.onload=function(){qrOk=true;drawBQR(lastAmt)};
 logoImg.onload=function(){logoOk=true;drawBQR(lastAmt)};
 qrImg.src=QR_IMG;
@@ -561,25 +559,12 @@ async function api(path,method,body,retry){
  if(!r.ok)throw new Error("HTTP "+r.status);
  return r.json();
 }
-function setAt(root,path,val){
- var k=path.split("/").filter(Boolean);
- if(!k.length)return val;
- var o=(root&&typeof root=="object")?root:{},h=k[0],v=setAt(o[h],k.slice(1).join("/"),val);
- if(v===null||v===undefined)delete o[h];else o[h]=v;
- return Object.keys(o).length?o:null;
-}
 function listen(path,cb){
- var s=new EventSource(url(path)),t=null,data=null;
- function ev(e){
-  var m=JSON.parse(e.data);
-  if(e.type=="put")data=setAt(data,m.path,m.data);
-  else for(var k in m.data)data=setAt(data,m.path+"/"+k,m.data[k]);
-  setStatus(true);
-  clearTimeout(t);t=setTimeout(function(){if(s.readyState!=2)cb(data)},30);
- }
+ var s=new EventSource(url(path)),t=null;
+ function go(){api(path).then(function(d){setStatus(true);cb(d)}).catch(function(){setStatus(false)})}
+ function ev(){clearTimeout(t);t=setTimeout(go,120)}
  s.addEventListener("put",ev);
  s.addEventListener("patch",ev);
- s.addEventListener("cancel",function(){setStatus(false)});
  s.addEventListener("auth_revoked",function(){if(refreshTok)refreshToken().catch(function(){})});
  s.onerror=function(){setStatus(false)};
  return s;
@@ -594,14 +579,6 @@ function restartListeners(){
  es.c=listen("contacts",function(d){contacts=(d&&typeof d=="object")?d:{};drawContacts()});
  if(role=="admin")es.q=listen("staffReq",function(d){staffReqs=(d&&typeof d=="object")?d:{};drawStaffReq()});
  watchSeats();
-}
-
-// সব অনুরোধ একসাথে পাঠায়, সবগুলো শেষ হওয়ার পর ফল দেয়
-async function all(list,fn){
- var r=await Promise.allSettled(list.map(fn));
- var bad=r.find(function(x){return x.status=="rejected"});
- if(bad)throw bad.reason;
- return r.map(function(x){return x.value});
 }
 
 /* ---------- সাপোর্ট / যোগাযোগ ---------- */
@@ -802,9 +779,10 @@ function trackUser(){
 async function loadUsers(){
  if(role!="admin")return;
  var box=$("uList");box.textContent="লোড হচ্ছে...";
- var m={};
- var res=await Promise.all(["users","visitors","orders"].map(function(p){return api(p).catch(function(){return {}})}));
- var u=res[0]||{},v=res[1]||{},o=res[2]||{};
+ var u={},v={},o={},m={};
+ try{u=(await api("users"))||{}}catch(e){}
+ try{v=(await api("visitors"))||{}}catch(e){}
+ try{o=(await api("orders"))||{}}catch(e){}
  Object.keys(o).forEach(function(k){
   var x=o[k];if(!x||!x.phone)return;
   var id=keyOf(normId(x.phone));
@@ -1163,9 +1141,7 @@ function drawPicked(){
   ?'সিট: <b>'+lbls(picked)+'</b><br>ভাড়া: '+esc(f)+' × '+picked.length+' = <b>'+(f*picked.length)+' টাকা</b>'
   :'ওপরের প্ল্যান থেকে ফাঁকা সিটে ট্যাপ করে সিট বাছুন';
  $("payAmt").textContent=f*picked.length;
- lastAmt=f*picked.length;
- clearTimeout(qrTimer);
- if(!isDirect())qrTimer=setTimeout(function(){drawBQR(lastAmt)},80);
+ drawBQR(f*picked.length);
 }
 function seatTap(id){
  var x=seatState(id);
@@ -1212,14 +1188,25 @@ function showInfo(no){
 }
 async function cancelTicket(t){
  try{
-  await all(orderPaths(t),async function(p){if((await api(p))===t.no)await api(p,"PUT",null)});
+  var ss=[].concat(t.seats||[]);
+  for(var i=0;i<ss.length;i++){
+   for(var g=t.fromIdx;g<t.toIdx;g++){
+    var p="seats/"+t.trip+"/"+ss[i]+"/s"+g;
+    if((await api(p))===t.no)await api(p,"PUT",null);
+   }
+  }
   await api("tickets/"+t.no+"/cancelled","PUT",true);
  }catch(e){err()}
 }
 async function blockPicked(){
  if(!picked.length){alert("আগে সিট বাছুন");return}
  try{
-  await all(orderPaths({trip:curTrip,seats:picked,fromIdx:curFrom,toIdx:curTo}),async function(p){if(!(await api(p)))await api(p,"PUT","BLOCK")});
+  for(var i=0;i<picked.length;i++){
+   for(var g=curFrom;g<curTo;g++){
+    var p="seats/"+curTrip+"/"+picked[i]+"/s"+g;
+    if(!(await api(p)))await api(p,"PUT","BLOCK");
+   }
+  }
   picked=[];
  }catch(e){err()}
 }
@@ -1289,12 +1276,15 @@ async function sell(){
   else val="P"+oid;
   var paths=[];
   list.forEach(function(s){for(var g=a;g<b;g++)paths.push({seat:s,p:"seats/"+curTrip+"/"+s+"/s"+g})});
-  await all(paths,async function(x){if(await api(x.p))throw new Error("taken "+x.seat)});
-  await all(paths,async function(x){
-   await api(x.p,"PUT",val);
-   written.push(x.p);
-   if((await api(x.p))!==val)throw new Error("taken "+x.seat);
-  });
+  var i;
+  for(i=0;i<paths.length;i++){
+   if(await api(paths[i].p))throw new Error("taken "+paths[i].seat);
+  }
+  for(i=0;i<paths.length;i++){
+   await api(paths[i].p,"PUT",val);
+   written.push(paths[i].p);
+   if((await api(paths[i].p))!==val)throw new Error("taken "+paths[i].seat);
+  }
   if(direct){
    var tk={no:no,name:name,phone:phone,trip:curTrip,from:t.stops[a],to:t.stops[b],fromIdx:a,toIdx:b,
     bus:t.bus||"",depart:t.depart||"",seats:list,fare:unit*list.length,
@@ -1318,7 +1308,9 @@ async function sell(){
   }
   $("ticketArea").scrollIntoView({behavior:"smooth"});
  }catch(e){
-  await Promise.allSettled(written.map(async function(p){if((await api(p))===val)await api(p,"PUT",null)}));
+  for(var j=0;j<written.length;j++){
+   try{if((await api(written[j]))===val)await api(written[j],"PUT",null)}catch(x){}
+  }
   var m=String(e.message);
   if(m.indexOf("taken")==0)alert("দুঃখিত, "+lbl(m.slice(6))+" সিটটি এইমাত্র অন্য কেউ নিয়েছে। অন্য সিট বাছুন।");
   else err();
@@ -1379,9 +1371,11 @@ async function approveOrder(oid){
   var pid=normId(o.phone);
   var cuid=await getCustUid(pid,PW_KEY+o.phone);
   var hold="P"+oid,paths=orderPaths(o),i;
-  await all(paths,async function(p){if((await api(p))!==hold)throw new Error("nohold")});
+  for(i=0;i<paths.length;i++){
+   if((await api(paths[i]))!==hold)throw new Error("nohold");
+  }
   var no=await newTicketNo();
-  await all(paths,function(p){return api(p,"PUT",no)});
+  for(i=0;i<paths.length;i++)await api(paths[i],"PUT",no);
   var tk={no:no,name:o.name||"",phone:o.phone,trip:o.trip,from:o.from,to:o.to,fromIdx:o.fromIdx,toIdx:o.toIdx,
    bus:o.bus||"",depart:o.depart||"",seats:[].concat(o.seats||[]),fare:o.fare,
    time:new Date().toLocaleString("bn-BD"),used:false,cancelled:false,by:"অনলাইন",uid:cuid,ts:Date.now()};
@@ -1403,7 +1397,9 @@ async function rejectOrder(oid){
  if(!confirm((o.name||o.phone)+" এর অর্ডার রিজেক্ট করে সিট ফাঁকা করবেন?"))return;
  try{
   var hold="P"+oid,paths=orderPaths(o);
-  await all(paths,async function(p){if((await api(p))===hold)await api(p,"PUT",null)});
+  for(var i=0;i<paths.length;i++){
+   if((await api(paths[i]))===hold)await api(paths[i],"PUT",null);
+  }
   await api("orders/"+oid,"PATCH",{status:"rejected"});
  }catch(e){err()}
  loadOrders();

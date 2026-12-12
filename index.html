@@ -247,9 +247,6 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px)
   <p class="mhelp">ওয়েবসাইট চালু করতে, সমস্যা জানাতে বা অভিযোগ করতে কল করুন</p>
   <a class="mcall dev" href="tel:09697774025">📞 <span>ডেভেলপারের নাম্বারে কল করুন<small>09697774025</small></span></a>
   <a class="mcall" href="tel:01713705304">☎️ <span>অ্যাডমিনকে কল করুন<small>01713-705304</small></span></a>
-  <div id="maintAdm" style="display:none;width:100%;margin-top:12px">
-   <button class="btn green" onclick="maintLogin()">🔐 অ্যাডমিন লগইন</button>
-  </div>
   <div class="mfoot">ভিআইপি ট্রাভেলস • অসুবিধার জন্য দুঃখিত</div>
  </div>
 </div>
@@ -557,7 +554,6 @@ function applyMaint(){
  $("maintOv").className=blocked?"on":"";
  $("maintBar").style.display=(on&&role=="admin")?"block":"none";
  $("maintTxt").textContent=(setts&&setts.msg)||MAINT_DEFAULT;
- $("maintAdm").style.display=adm?"block":"none";
  document.body.style.overflow=blocked?"hidden":"";
  // অ্যাডমিন প্যানেলের মেইনটেনেন্স কার্ড
  $("mStat").className=on?"bad":"ok";
@@ -1836,4 +1832,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
-                                                         </html>
+ </html>

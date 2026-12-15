@@ -436,6 +436,7 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
      <button id="am_perm" onclick="aGo('perm')">🔐 অ্যাক্সেস (পারমিশন)</button>
      <button id="am_cont" onclick="aGo('cont')">📞 কাউন্টার নম্বর</button>
      <button id="am_maint" onclick="aGo('maint')">🛠️ মেইনটেনেন্স</button>
+     <button id="am_app" onclick="aGo('app')">📲 ইনস্টল অ্যাপ লিঙ্ক</button>
     </div>
    </div>
   </div>
@@ -543,10 +544,19 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
    <div class="hint">মেইনটেনেন্স চালু থাকলে সাধারণ ভিজিটর, কাস্টমার ও স্টাফ কেউ ওয়েবসাইট দেখতে পাবেন না — শুধু অ্যাডমিন দেখতে ও কাজ করতে পারবেন।<br><br>আপনি আগে থেকে অ্যাডমিন হিসেবে লগইন থাকলে সাইট আগের মতোই চলবে। লগআউট অবস্থায় থাকলে মেইনটেনেন্স স্ক্রিনের <b>লোগোতে ৫ বার দ্রুত ট্যাপ করুন</b> — স্টাফ লগইন খুলবে, অ্যাডমিন হিসেবে ঢুকলে সাইট ও অ্যাডমিন প্যানেল পাবেন। (সাধারণ ভিজিটরদের কাছে কোনো লগইন অপশন দেখাবে না)</div>
   </div>
 
+  <div class="card asec" id="a_app">
+   <b>📲 ইনস্টল অ্যাপ লিঙ্ক</b>
+   <div class="hint">মিডিয়াফায়ার বা সরাসরি .apk ফাইলের লিঙ্ক দিন। সেভ করলে ওয়েবসাইটের নিচে "ইনস্টল অ্যাপ" বাটন দেখাবে। লিঙ্ক খালি থাকলে বাটন দেখাবে না।</div>
+   <label>লিঙ্ক<input id="appLink" placeholder="https://www.mediafire.com/..."></label>
+   <button class="btn green" onclick="saveAppLink()">সেভ করুন</button>
+   <button class="btn red" onclick="saveAppLink(true)">লিঙ্ক সরান (বাটন লুকান)</button>
+  </div>
+
  </div>
 </section>
 
 <footer>
+ <a id="installBtn" class="btn green" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;text-align:center;margin:0 0 12px">📲 ইনস্টল অ্যাপ</a>
  <div class="fcopy">Copyright © <span id="fyear">2026</span> ভিআইপি ট্রাভেলস। All Rights Reserved.</div>
  <div class="fdev">Developed by <a href="https://wa.me/8801797003025" target="_blank" rel="noopener">Istiak Ahmed</a></div>
 </footer>
@@ -709,7 +719,7 @@ function anyPerm(){
 }
 function hasPanel(){return role=="admin"||anyPerm()}
 var SEC_NEED={route:"route",trip:"trip",cont:"contact"};
-var A_ALL=["users","order","route","trip","block","theme","sr","hire","perm","cont","maint"];
+var A_ALL=["users","order","route","trip","block","theme","sr","hire","perm","cont","maint","app"];
 function secAllowed(id){
  if(role=="admin")return true;
  return !!SEC_NEED[id]&&can(SEC_NEED[id]);
@@ -758,6 +768,9 @@ async function setSeatTheme(k){
 function maintOn(){return !!(setts&&setts.maintenance===true)}
 function applyMaint(){
  applyTheme();
+ // ইনস্টল অ্যাপ বাটন (লিঙ্ক থাকলেই দেখাবে)
+ var ib=$("installBtn"),al=(setts&&setts.appLink)||"";
+ if(al&&/^https?:\/\//i.test(al)){ib.href=al;ib.style.display="block"}else ib.style.display="none";
  var on=maintOn(),blocked=on&&role!="admin";
  $("maintOv").className=blocked?"on":"";
  $("maintBar").style.display=(on&&role=="admin")?"block":"none";
@@ -781,6 +794,21 @@ function maintLogin(){
  setMode("login");
  $("loginModal").style.display="flex";
 }
+/* ---------- অ্যাডমিন: ইনস্টল অ্যাপ লিঙ্ক সেভ ---------- */
+async function saveAppLink(rm){
+ if(role!="admin"){deny();return}
+ var v=rm?"":$("appLink").value.trim();
+ if(v&&!/^https?:\/\//i.test(v)){alert("লিঙ্ক https:// দিয়ে শুরু হতে হবে");return}
+ try{
+  await api("settings","PATCH",{appLink:v});
+  setts=Object.assign({},setts,{appLink:v});
+  applyMaint();
+  if(rm)$("appLink").value="";
+  alert("সেভ হয়েছে");
+ }catch(e){
+  alert("সেভ হয়নি। Firebase Rules-এ \"settings\" অংশে অ্যাডমিনের লেখার অনুমতি আছে কিনা দেখুন।");
+ }
+}
 async function toggleMaint(){
  if(role!="admin")return;
  var on=maintOn(),msg=$("mMsg").value.trim();
@@ -802,7 +830,7 @@ async function refreshMaint(){
  try{
   var sd=await api("settings");
   var n=(sd&&typeof sd=="object")?sd:{};
-  if(n.maintenance!==setts.maintenance||n.msg!==setts.msg||n.seatTheme!==setts.seatTheme){setts=n;applyMaint()}
+  if(n.maintenance!==setts.maintenance||n.msg!==setts.msg||n.seatTheme!==setts.seatTheme||n.appLink!==setts.appLink){setts=n;applyMaint()}
   setStatus(true);
  }catch(e){}
 }
@@ -1093,7 +1121,7 @@ function delContact(i){
 }
 
 /* ---------- অ্যাডমিন ৩-ডট মেনু ---------- */
-var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",block:"🚫 সিট বন্ধ / খোলা",theme:"🎨 সিট প্ল্যান থিম",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",perm:"🔐 অ্যাক্সেস (পারমিশন)",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স"};
+var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",block:"🚫 সিট বন্ধ / খোলা",theme:"🎨 সিট প্ল্যান থিম",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",perm:"🔐 অ্যাক্সেস (পারমিশন)",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স",app:"📲 ইনস্টল অ্যাপ লিঙ্ক"};
 function aMenu(e){e.stopPropagation();aApply();var m=$("aMenu");m.style.display=m.style.display=="block"?"none":"block"}
 function aGo(id){
  if(!secAllowed(id))id=aFirst();
@@ -1108,6 +1136,7 @@ function aGo(id){
  if(id=="perm")drawPermList();
  if(id=="block")drawBlockSec();
  if(id=="theme")drawThemeAdmin();
+ if(id=="app")$("appLink").value=(setts&&setts.appLink)||"";
  if(id=="maint"){$("mMsg").value=(setts&&setts.msg)||"";applyMaint()}
 }
 document.addEventListener("click",function(){$("aMenu").style.display="none"});

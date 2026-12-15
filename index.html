@@ -265,6 +265,40 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,
 #maintOv a.mcall{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 #maintOv a.mcall.dev{background:linear-gradient(135deg,#f1d57a,#c9a227)}
 @media print{.card,.ticket{background:#fff;box-shadow:none}}
+
+/* ===== নতুন: সিট প্ল্যান থিম (অ্যাডমিন প্যানেল থেকে বদলানো যায়) ===== */
+/* থিম ১: নীল (ডিফল্ট) — উপরের স্টাইলই কাজ করে */
+
+/* থিম ২: হলুদ (প্রিন্ট করা বাস টিকিটের মতো) */
+body[data-st="yellow"] .bus2{background:linear-gradient(180deg,#f4ea3c 0%,#f8f08a 38%,#fffef0 78%,#ffffff 100%);border:3px solid #2a7fc9;border-radius:24px 24px 12px 12px;box-shadow:0 10px 24px rgba(20,40,75,.18),inset 0 0 0 5px #f6ee5c,inset 0 0 0 7px #e5472b}
+body[data-st="yellow"] .bus2 svg.cab polygon{fill:#d9dcd6;stroke:#3e9a58}
+body[data-st="yellow"] .bus2 svg.cab text{fill:#1c1c28}
+body[data-st="yellow"] .bus2 svg.cab g{stroke:#241a55}
+body[data-st="yellow"] .bus2 svg.cab rect{stroke:#241a55}
+body[data-st="yellow"] .seat{background:linear-gradient(180deg,#ffffff 0%,#ececf4 100%);border:2px solid #241a55;border-radius:6px;color:#1d1a4d;font-family:"Times New Roman",Georgia,serif;font-size:16px;box-shadow:0 2px 3px rgba(36,26,85,.25)}
+body[data-st="yellow"] .seat.booked{background:linear-gradient(180deg,#c9283f 0%,#8c1729 100%);border-color:#4a0b16;color:#fff}
+body[data-st="yellow"] .seat.block{background:linear-gradient(180deg,#a9a9b3 0%,#82828e 100%);border-color:#4d4d58;color:#fff}
+body[data-st="yellow"] .seat.pick{background:linear-gradient(180deg,#3fae6b 0%,#1f7a47 100%);border-color:#0f4d2b;color:#fff}
+
+/* থিম ৩: সবুজ */
+body[data-st="green"] .bus2{background:linear-gradient(180deg,#d7f0df 0%,#f1fbf4 60%,#ffffff 100%);border:3px solid #1b5e3a;box-shadow:0 10px 24px rgba(27,94,58,.2),inset 0 0 0 4px #ffffff,inset 0 0 0 6px #7cc69a}
+body[data-st="green"] .bus2 svg.cab polygon{fill:#e3f3e8;stroke:#1b5e3a}
+body[data-st="green"] .bus2 svg.cab text{fill:#14452a}
+body[data-st="green"] .bus2 svg.cab g{stroke:#14452a}
+body[data-st="green"] .bus2 svg.cab rect{stroke:#14452a}
+body[data-st="green"] .seat{background:linear-gradient(180deg,#ffffff 0%,#e6f5eb 100%);border:2px solid #1b5e3a;color:#14452a;box-shadow:0 2px 4px rgba(27,94,58,.2)}
+body[data-st="green"] .seat.booked{background:linear-gradient(180deg,#c9283f 0%,#8c1729 100%);border-color:#4a0b16;color:#fff}
+body[data-st="green"] .seat.block{background:linear-gradient(180deg,#aab4cb 0%,#8793ad 100%);border-color:#6b7488;color:#fff}
+body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c9a227 100%);border-color:#8a6d0f;color:#14284b}
+
+/* থিম বাছাইয়ের কার্ড (অ্যাডমিন) */
+.thc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border:2px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-size:16px;font-weight:bold;color:var(--rani2)}
+.thc.on{border-color:var(--gold);background:var(--pink);box-shadow:0 0 0 1px var(--gold) inset}
+.thc .sw{width:46px;height:46px;border-radius:12px;flex:none;border:2px solid #14284b}
+.thc small{display:block;font-weight:normal;font-size:12px;color:#7a7058;margin-top:2px}
+.sw.blue{background:linear-gradient(180deg,#fff,#eaf0fa);border-color:#1f3a5f}
+.sw.yellow{background:linear-gradient(180deg,#f4ea3c,#fffef0);border-color:#2a7fc9}
+.sw.green{background:linear-gradient(180deg,#d7f0df,#fff);border-color:#1b5e3a}
 </style>
 </head>
 <body>
@@ -393,6 +427,8 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,
      <button id="am_order" onclick="aGo('order')">💳 অর্ডার</button>
      <button id="am_route" onclick="aGo('route')">🛣️ রুট</button>
      <button id="am_trip" onclick="aGo('trip')">🚌 ট্রিপ</button>
+     <button id="am_block" onclick="aGo('block')">🚫 সিট বন্ধ / খোলা</button>
+     <button id="am_theme" onclick="aGo('theme')">🎨 সিট প্ল্যান থিম</button>
      <button id="am_sr" onclick="aGo('sr')">🔔 স্টাফ অনুমোদন</button>
      <button id="am_hire" onclick="aGo('hire')">🧑‍💼 স্টাফ নিয়োগ</button>
      <button id="am_perm" onclick="aGo('perm')">🔐 অ্যাক্সেস (পারমিশন)</button>
@@ -438,6 +474,24 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,
    <button class="btn green" id="tSaveBtn" onclick="addTrip()">ট্রিপ তৈরি করুন</button>
    <button class="btn gray" id="tCancel" onclick="cancelTripEdit()" style="display:none">এডিট বাতিল</button>
    <div id="tripList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card asec" id="a_block">
+   <b>🚫 সিট বন্ধ / খোলা</b>
+   <div class="hint">ট্রিপ বেছে নিন, তারপর যে সিটগুলো বন্ধ বা খুলতে চান সেগুলোতে ট্যাপ করুন। বন্ধ করলে ওই সিট পুরো রুটে বুকিং করা যাবে না। (বুকড সিট এখান থেকে বন্ধ করা যায় না)</div>
+   <label>ট্রিপ<select id="bkTrip" onchange="bkChange()"></select></label>
+   <div class="legend"><i class="seat"></i>ফাঁকা <i class="seat booked"></i>বুকড <i class="seat block"></i>বন্ধ <i class="seat pick"></i>নির্বাচিত</div>
+   <div id="bkInfo" style="margin-top:8px;font-size:14px;text-align:center"></div>
+   <div id="bkPlan"></div>
+   <button class="btn red" onclick="bkApply('block')">🚫 নির্বাচিত সিট বন্ধ করুন</button>
+   <button class="btn green" onclick="bkApply('open')">✅ নির্বাচিত সিট খুলে দিন</button>
+   <button class="btn gray" onclick="loadBlock()">🔄 রিফ্রেশ</button>
+  </div>
+
+  <div class="card asec" id="a_theme">
+   <b>🎨 সিট প্ল্যান থিম</b>
+   <div class="hint">এখানে যে থিম সিলেক্ট করবেন, সব ভিজিটর ও স্টাফ ওয়েবসাইটের সিট প্ল্যানে সেই থিম দেখবেন।</div>
+   <div id="themeList"></div>
   </div>
 
   <div class="card asec" id="a_sr">
@@ -557,6 +611,14 @@ var PERM_LIST=[
 ];
 // ============================================================
 
+// ====== সিট প্ল্যান থিমের তালিকা ======
+var THEMES=[
+ ["blue","নীল (ডিফল্ট)","বর্তমান নীল-গোল্ড থিম"],
+ ["yellow","হলুদ","প্রিন্ট করা বাস টিকিটের মতো হলুদ থিম"],
+ ["green","সবুজ","হালকা সবুজ থিম"]
+];
+// ============================================================
+
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var DOM="@vip.travel";
 var PW_KEY="vip#";
@@ -570,6 +632,7 @@ var ordersData={};
 var staffReqs={},staffList=[],staffTab="pending";
 var setts={},maintTaps=0,maintTapT=null;
 var perms={},permsAll={},pmCur="";
+var bTrip="",bSeatsD={},bPick=[];
 var MAINT_DEFAULT="আমাদের ওয়েবসাইটে এই মুহূর্তে রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। ধন্যবাদ।";
 DB=DB.replace(/\/+$/,"");
 
@@ -614,25 +677,55 @@ function anyPerm(){
 }
 function hasPanel(){return role=="admin"||anyPerm()}
 var SEC_NEED={route:"route",trip:"trip",cont:"contact"};
+var A_ALL=["users","order","route","trip","block","theme","sr","hire","perm","cont","maint"];
 function secAllowed(id){
  if(role=="admin")return true;
  return !!SEC_NEED[id]&&can(SEC_NEED[id]);
 }
 function aFirst(){
- var l=["users","order","route","trip","sr","hire","perm","cont","maint"];
- for(var i=0;i<l.length;i++){if(secAllowed(l[i]))return l[i]}
+ for(var i=0;i<A_ALL.length;i++){if(secAllowed(A_ALL[i]))return A_ALL[i]}
  return "";
 }
 function aApply(){
- ["users","order","route","trip","sr","hire","perm","cont","maint"].forEach(function(k){
+ A_ALL.forEach(function(k){
   var b=$("am_"+k);if(b)b.style.display=secAllowed(k)?"block":"none";
  });
 }
 function deny(){alert("এই কাজের অনুমতি আপনার অ্যাকাউন্টে নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।")}
 
+/* ---------- সিট প্ল্যান থিম ---------- */
+function curTheme(){
+ var t=(setts&&setts.seatTheme)||"blue";
+ for(var i=0;i<THEMES.length;i++){if(THEMES[i][0]==t)return t}
+ return "blue";
+}
+function applyTheme(){
+ document.body.setAttribute("data-st",curTheme());
+}
+function drawThemeAdmin(){
+ var box=$("themeList");if(!box)return;
+ var c=curTheme(),h="";
+ THEMES.forEach(function(t){
+  h+='<div class="thc'+(t[0]==c?' on':'')+'" onclick="setSeatTheme(\''+t[0]+'\')"><div class="sw '+t[0]+'"></div><div>'+(t[0]==c?'✔ ':'')+esc(t[1])+'<small>'+esc(t[2])+'</small></div></div>';
+ });
+ box.innerHTML=h;
+}
+async function setSeatTheme(k){
+ if(role!="admin"){deny();return}
+ try{
+  await api("settings","PATCH",{seatTheme:k});
+  setts=Object.assign({},setts,{seatTheme:k});
+  applyTheme();
+  drawThemeAdmin();
+ }catch(e){
+  alert("থিম সেভ হয়নি। Firebase Rules-এ \"settings\" অংশে অ্যাডমিনের লেখার অনুমতি আছে কিনা দেখুন।");
+ }
+}
+
 /* ---------- মেইনটেনেন্স মোড ---------- */
 function maintOn(){return !!(setts&&setts.maintenance===true)}
 function applyMaint(){
+ applyTheme();
  var on=maintOn(),blocked=on&&role!="admin";
  $("maintOv").className=blocked?"on":"";
  $("maintBar").style.display=(on&&role=="admin")?"block":"none";
@@ -677,7 +770,7 @@ async function refreshMaint(){
  try{
   var sd=await api("settings");
   var n=(sd&&typeof sd=="object")?sd:{};
-  if(n.maintenance!==setts.maintenance||n.msg!==setts.msg){setts=n;applyMaint()}
+  if(n.maintenance!==setts.maintenance||n.msg!==setts.msg||n.seatTheme!==setts.seatTheme){setts=n;applyMaint()}
   setStatus(true);
  }catch(e){}
 }
@@ -968,22 +1061,116 @@ function delContact(i){
 }
 
 /* ---------- অ্যাডমিন ৩-ডট মেনু ---------- */
-var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",perm:"🔐 অ্যাক্সেস (পারমিশন)",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স"};
+var aSec="users",aNames={users:"👥 ইউজার",order:"💳 অর্ডার",route:"🛣️ রুট",trip:"🚌 ট্রিপ",block:"🚫 সিট বন্ধ / খোলা",theme:"🎨 সিট প্ল্যান থিম",sr:"🔔 স্টাফ অনুমোদন",hire:"🧑‍💼 স্টাফ নিয়োগ",perm:"🔐 অ্যাক্সেস (পারমিশন)",cont:"📞 কাউন্টার নম্বর",maint:"🛠️ মেইনটেনেন্স"};
 function aMenu(e){e.stopPropagation();aApply();var m=$("aMenu");m.style.display=m.style.display=="block"?"none":"block"}
 function aGo(id){
  if(!secAllowed(id))id=aFirst();
  if(!id)return;
  aSec=id;
  aApply();
- ["users","order","route","trip","sr","hire","perm","cont","maint"].forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
+ A_ALL.forEach(function(k){$("a_"+k).className="card asec"+(k==id?" on":"")});
  $("aTitle").textContent=aNames[id];
  $("aMenu").style.display="none";
  if(id=="users")loadUsers();
  if(id=="order")loadOrders();
  if(id=="perm")drawPermList();
+ if(id=="block")drawBlockSec();
+ if(id=="theme")drawThemeAdmin();
  if(id=="maint"){$("mMsg").value=(setts&&setts.msg)||"";applyMaint()}
 }
 document.addEventListener("click",function(){$("aMenu").style.display="none"});
+
+/* ---------- অ্যাডমিন: যেকোনো সিট বন্ধ / খোলা ---------- */
+function bkSegs(){
+ var t=trips[bTrip],n=(t&&t.stops)?t.stops.length:0;
+ return n>1?n-1:0;
+}
+function bkState(id){
+ var o=bSeatsD[id]||{},segs=bkSegs(),blk=0,bk=0;
+ for(var g=0;g<segs;g++){
+  var v=o["s"+g];
+  if(v==="BLOCK")blk++;
+  else if(v)bk++;
+ }
+ if(bk>0)return "booked";
+ if(blk>0)return "block";
+ return "free";
+}
+function drawBlockSec(){
+ if(role!="admin")return;
+ if(!bTrip||!trips[bTrip])bTrip=tripKeys.length?tripKeys[tripKeys.length-1]:"";
+ var o="";
+ tripKeys.forEach(function(id){
+  var t=trips[id];
+  o+='<option value="'+esc(id)+'"'+(id==bTrip?' selected':'')+'>'+esc((t.bus?t.bus+" · ":"")+t.route+(t.depart?" · "+t.depart:""))+'</option>';
+ });
+ $("bkTrip").innerHTML=o||'<option value="">কোনো ট্রিপ নেই</option>';
+ if(bTrip)$("bkTrip").value=bTrip;
+ loadBlock();
+}
+function bkChange(){
+ bTrip=$("bkTrip").value;
+ bPick=[];
+ loadBlock();
+}
+async function loadBlock(){
+ if(role!="admin")return;
+ if(!bTrip||!trips[bTrip]){bSeatsD={};drawBlockGrid();return}
+ try{
+  bSeatsD=(await api("seats/"+bTrip))||{};
+ }catch(e){err()}
+ drawBlockGrid();
+}
+function drawBlockGrid(){
+ var t=trips[bTrip],box=$("bkPlan");
+ if(!t){
+  box.innerHTML='<div style="text-align:center;padding:20px;color:#7a7058">কোনো ট্রিপ নেই</div>';
+  $("bkInfo").textContent="";
+  return;
+ }
+ var rows=t.rows||10,nb=0,nk=0;
+ var h='<div class="bus2">'+CAB;
+ for(var r=0;r<rows;r++){
+  h+='<div class="srow">';
+  for(var c=1;c<=4;c++){
+   if(c==3)h+='<div class="aisle"></div>';
+   var id=LET.charAt(r)+c,st=bkState(id),cls="seat";
+   if(st=="block"){cls+=" block";nk++}
+   else if(st=="booked"){cls+=" booked";nb++}
+   if(bPick.indexOf(id)>=0)cls+=" pick";
+   h+='<button class="'+cls+'" onclick="bkTap(\''+id+'\')">'+lbl(id)+'</button>';
+  }
+  h+='</div>';
+ }
+ h+='</div>';
+ box.innerHTML=h;
+ $("bkInfo").innerHTML='বন্ধ সিট: <b>'+nk+'</b> · বুকড: <b>'+nb+'</b> · নির্বাচিত: <b>'+bPick.length+'</b>';
+}
+function bkTap(id){
+ if(bkState(id)=="booked"){alert(lbl(id)+" সিটটি বুকড আছে। আগে টিকিট বাতিল করুন, তারপর বন্ধ করা যাবে।");return}
+ var i=bPick.indexOf(id);
+ if(i>=0)bPick.splice(i,1);else bPick.push(id);
+ drawBlockGrid();
+}
+async function bkApply(mode){
+ if(role!="admin")return;
+ if(!bTrip||!trips[bTrip]){alert("আগে ট্রিপ বেছে নিন");return}
+ if(!bPick.length){alert("আগে সিট বাছুন");return}
+ var msg=mode=="block"?lbls(bPick)+" সিট বন্ধ করবেন? এই সিটে আর বুকিং হবে না।":lbls(bPick)+" সিট খুলে দেবেন?";
+ if(!confirm(msg))return;
+ var segs=bkSegs();
+ try{
+  for(var i=0;i<bPick.length;i++){
+   for(var g=0;g<segs;g++){
+    var p="seats/"+bTrip+"/"+bPick[i]+"/s"+g,cur=await api(p);
+    if(mode=="block"&&!cur)await api(p,"PUT","BLOCK");
+    if(mode=="open"&&cur==="BLOCK")await api(p,"PUT",null);
+   }
+  }
+  bPick=[];
+ }catch(e){err()}
+ loadBlock();
+}
 
 /* ---------- অ্যাডমিন: অ্যাকাউন্ট অনুযায়ী অ্যাক্সেস ---------- */
 function permNames(o){
@@ -2011,4 +2198,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
-    </html>
+                                                        </html>

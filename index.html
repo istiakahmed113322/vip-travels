@@ -300,8 +300,9 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
 .sw.yellow{background:linear-gradient(180deg,#f4ea3c,#fffef0);border-color:#2a7fc9}
 .sw.green{background:linear-gradient(180deg,#d7f0df,#fff);border-color:#1b5e3a}
 </style>
-</head>
-<body>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head><body>
 <div id="maintBar">⚠️ মেইনটেনেন্স মোড চালু আছে — সাধারণ ভিজিটররা ওয়েবসাইট দেখতে পাচ্ছেন না, শুধু অ্যাডমিন দেখতে পাচ্ছেন</div>
 
 <div id="maintOv">
@@ -335,6 +336,7 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
   <div id="suHint" class="hint" style="display:none">অ্যাকাউন্ট খোলার পর অ্যাডমিন অনুমোদন (Approve) না করা পর্যন্ত লগইন করা যাবে না।</div>
   <div id="loginErr"></div>
   <button class="btn" id="loginGo" onclick="doLogin()">ঢুকুন</button>
+  <button class="btn" id="gBtn" onclick="googleLogin()" style="background:#fff;color:#14284b;border:1.5px solid #d9cdb0">🇬 Google দিয়ে ঢুকুন</button>
   <button class="btn green" id="modeBtn" onclick="setMode()">স্টাফ লগইন (পাসওয়ার্ড দিয়ে)</button>
   <button class="btn green" id="signBtn" onclick="setMode('signup')" style="display:none">স্টাফ নতুন অ্যাকাউন্ট খুলুন</button>
   <button class="btn gray" onclick="closeLogin()">বাতিল</button>
@@ -553,7 +555,7 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
 <div id="supPanel">
  <div class="sh">📞 যোগাযোগ করুন</div>
  <div id="supList"></div>
- </div><script>
+</div><script>
 var API_KEY="AIzaSyBTrJDrrHBLLWvRSmSQ2P2CgQTqB8CUHDM";
 var DB="https://vip-travels-d2a1e-default-rtdb.firebaseio.com";
 var COMPANY_A="ভিআইপি ",COMPANY_B="ট্রাভেলস";
@@ -635,6 +637,36 @@ var perms={},permsAll={},pmCur="";
 var bTrip="",bSeatsD={},bPick=[];
 var MAINT_DEFAULT="আমাদের ওয়েবসাইটে এই মুহূর্তে রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। ধন্যবাদ।";
 DB=DB.replace(/\/+$/,"");
+
+/* ---------- গুগল সাইন ইন ---------- */
+firebase.initializeApp({apiKey:API_KEY,authDomain:"vip-travels-d2a1e.firebaseapp.com",projectId:"vip-travels-d2a1e"});
+async function finishGoogle(u){
+ idToken=await u.getIdToken();refreshTok=u.refreshToken;
+ email=(u.email||"").toLowerCase();uid=u.uid;
+ await loadRole();
+ if(role!="customer"){logout();throw new Error("staff")}
+ try{localStorage.setItem("rt",refreshTok);if(u.displayName)localStorage.setItem("pn",u.displayName)}catch(e){}
+ if(u.displayName&&!$("pname").value)$("pname").value=u.displayName;
+ closeLogin();picked=[];trackUser();applyRole();restartListeners();
+}
+async function googleLogin(){
+ $("loginErr").style.color="";$("loginErr").textContent="";
+ var prov=new firebase.auth.GoogleAuthProvider();
+ prov.setCustomParameters({prompt:"select_account"});
+ try{
+  var res=await firebase.auth().signInWithPopup(prov);
+  await finishGoogle(res.user);
+ }catch(e){
+  var c=(e&&e.code)||"";
+  if(c=="auth/popup-blocked"||c=="auth/operation-not-supported-in-this-environment"){
+   firebase.auth().signInWithRedirect(prov);return;
+  }
+  if(c=="auth/popup-closed-by-user"||c=="auth/cancelled-popup-request")return;
+  $("loginErr").textContent=(e&&e.message=="staff")
+   ?"এই গুগল অ্যাকাউন্টটি স্টাফের। স্টাফ লগইন ব্যবহার করুন"
+   :"গুগল সাইন ইন হয়নি, আবার চেষ্টা করুন";
+ }
+}
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1338,6 +1370,7 @@ function setMode(m){
  $("loginGo").textContent=cu?"ঢুকুন":su?"অ্যাকাউন্ট খুলুন":"লগইন";
  $("modeBtn").textContent=cu?"স্টাফ লগইন (পাসওয়ার্ড দিয়ে)":"শুধু ফোন নম্বর দিয়ে ঢুকুন";
  $("lpass").autocomplete=su?"new-password":"current-password";
+ $("gBtn").style.display=cu?"block":"none";
  $("loginErr").textContent="";
  $("loginErr").style.color="";
 }
@@ -1401,6 +1434,7 @@ async function doLogin(){
  $("loginGo").disabled=false;
 }
 function logout(){
+ try{firebase.auth().signOut()}catch(e){}
  idToken="";refreshTok="";email="";uid="";role="view";picked=[];ordersData={};staffReqs={};staffList=[];perms={};permsAll={};pmCur="";
  try{localStorage.removeItem("rt")}catch(e){}
  $("ticketArea").innerHTML="";$("checkResult").innerHTML="";$("tkList").innerHTML="";$("tkSum").innerHTML="";$("orList").innerHTML="";$("orSum").innerHTML="";
@@ -1424,7 +1458,7 @@ function applyRole(){
  $("payNote").textContent=PAY_NOTE;
  if(role!="admin")$("pendBadge").style.display="none";
  if(role=="customer"){
-  if(!$("pphone").value)$("pphone").value=dispId(email);
+  if(!$("pphone").value&&isPhoneId(email))$("pphone").value=dispId(email);
   if(!$("pname").value){try{$("pname").value=localStorage.getItem("pn")||""}catch(e){}}
  }
  aApply();
@@ -1776,6 +1810,7 @@ async function sell(){
     bus:t.bus||"",depart:t.depart||"",seats:list,fare:unit*list.length,status:"pending",
     time:new Date().toLocaleString("bn-BD"),ts:Date.now()};
    if(refNo)od.refNo=refNo;
+   if(role=="customer"&&!isPhoneId(email)){od.guid=uid;od.gmail=email}
    await api("orders/"+oid,"PUT",od);
    try{if(name)localStorage.setItem("pn",name)}catch(x){}
    picked=[];
@@ -1846,7 +1881,7 @@ async function approveOrder(oid){
  if(!confirm((o.name?o.name+" ":"")+"("+o.phone+")\n"+o.fare+" টাকা · "+(o.method||"")+" TrxID: "+o.trx+"\n\nপেমেন্ট পেয়েছেন? অ্যাপ্রুভ করে টিকিট তৈরি করবেন?"))return;
  try{
   var pid=normId(o.phone);
-  var cuid=await getCustUid(pid,PW_KEY+o.phone);
+  var cuid=o.guid||await getCustUid(pid,PW_KEY+o.phone);
   var hold="P"+oid,paths=orderPaths(o),i;
   for(i=0;i<paths.length;i++){
    if((await api(paths[i]))!==hold)throw new Error("nohold");
@@ -2170,9 +2205,10 @@ async function init(){
  // আগে সাইটের ডাটা আনা শুরু (লগইন যাচাইয়ের জন্য অপেক্ষা না করে), যাতে সাদা স্ক্রিন কম থাকে
  restartListeners();
  try{
+  try{var rr=await firebase.auth().getRedirectResult();if(rr&&rr.user)await finishGoogle(rr.user)}catch(x){}
   var rt=null;
   try{rt=localStorage.getItem("rt")}catch(e){}
-  if(rt){
+  if(rt&&!email){
    refreshTok=rt;
    await refreshToken(true);
    email=jwtEmail(idToken);
@@ -2198,4 +2234,4 @@ $("fyear").textContent=new Date().getFullYear();
 init();
 </script>
 </body>
-                                                        </html>
+</html>

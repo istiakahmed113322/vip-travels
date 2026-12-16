@@ -2281,3 +2281,109 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
  b.querySelector('span').onclick=function(){b.remove()};
 })();
 </script>
+<!-- ===== নতুন লগইন ডিজাইন: এই পুরো অংশটি আপনার ওয়েবসাইট ফাইলের একদম শেষে পেস্ট করুন ===== -->
+<style>
+#loginModal{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);padding:20px;overflow:auto}
+#loginModal .blob{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:lgFloat 8s ease-in-out infinite alternate}
+#loginModal .b1{width:300px;height:300px;background:#ff007f;top:-60px;left:-60px}
+#loginModal .b2{width:340px;height:340px;background:#00d2ff;bottom:-80px;right:-80px;animation-delay:-4s}
+@keyframes lgFloat{to{transform:translate(40px,40px) scale(1.1)}}
+#loginModal .card{position:relative;z-index:1;margin:auto;padding:32px 22px;color:#fff;background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:0 25px 45px rgba(0,0,0,.4)}
+#loginModal h2{margin:0 0 4px;text-align:center;font-size:28px}
+#mTitle{display:block;text-align:center;font-weight:400;font-size:14px;color:rgba(255,255,255,.75);margin-bottom:12px}
+#loginModal .fl{position:relative;margin-top:22px}
+#loginModal .fl input{margin:0;padding:14px 46px 14px 42px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;box-shadow:none}
+#loginModal .fl input:focus{border-color:#00d2ff;box-shadow:0 0 15px rgba(0,210,255,.3)}
+#loginModal .fl .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal}
+#loginModal .fl .tx{position:absolute;left:42px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:400;color:rgba(255,255,255,.65);transition:.25s}
+#loginModal .fl input:focus~.tx,#loginModal .fl input:not(:placeholder-shown)~.tx{top:-2px;left:14px;font-size:11px;padding:1px 8px;border-radius:5px;background:#24243e;color:#00d2ff}
+#loginModal .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;padding:8px}
+#lgOpt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;font-size:13px}
+#lgOpt label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:13px;color:#ddd}
+#lgOpt input{width:16px;height:16px;margin:0;accent-color:#00d2ff}
+#lgOpt a{color:#00d2ff;text-decoration:none}
+#loginModal .btn{border-radius:10px;margin-top:14px;font-size:16px}
+#loginGo{background:linear-gradient(90deg,#00d2ff,#3a7bd5);box-shadow:0 5px 15px rgba(0,210,255,.35)}
+#loginGo:disabled::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:lgSpin .8s linear infinite}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+#gBtn{background:#fff;color:#1f1f1f;box-shadow:none}
+#gBtn img{width:20px;height:20px;vertical-align:middle;margin-right:10px}
+#loginModal #modeBtn{background:rgba(255,255,255,.1);box-shadow:none}
+#loginModal #signBtn{background:none;border:0;box-shadow:none;color:#ff5aa9}
+#loginModal #loginModal .btn.gray,#loginModal .btn.gray{background:none;border:0;box-shadow:none;color:#bbb}
+#loginErr{color:#ff9db0;text-align:center}
+#loginErr[style*="rgb"]{color:#7dffa8!important}
+#suHint{color:#fff;background:rgba(255,255,255,.1)}
+#lgToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:300;display:none;width:max-content;max-width:90%;padding:12px 18px;border-radius:8px;background:#00d2ff;color:#0f0c29;font-weight:700}
+@media (prefers-reduced-motion:reduce){#loginModal .blob{animation:none}}
+</style>
+<script>
+(function(){
+ var modal=$("loginModal"),card=modal.querySelector(".card");
+ modal.insertAdjacentHTML("afterbegin",'<div class="blob b1"></div><div class="blob b2"></div>');
+ card.insertAdjacentHTML("afterbegin","<h2>স্বাগতম!</h2>");
+
+ // ভাসমান লেবেল ও আইকন
+ [["nameWrap","👤"],["lemail","📞"],["passWrap","🔒"]].forEach(function(x){
+  var el=$(x[0]),wrap=el.tagName=="LABEL"?el:el.parentNode,input=wrap.querySelector("input");
+  var text=wrap.firstChild.textContent.trim();
+  wrap.removeChild(wrap.firstChild);
+  wrap.classList.add("fl");
+  input.placeholder=" ";
+  input.insertAdjacentHTML("afterend",'<span class="tx">'+text+'</span><i class="ic">'+x[1]+'</i>');
+  input.addEventListener("keydown",function(e){if(e.key=="Enter"&&!$("loginGo").disabled)doLogin()});
+ });
+
+ // পাসওয়ার্ড দেখা / লুকানো
+ var eye=document.createElement("button");
+ eye.type="button";eye.className="eye";eye.textContent="👁️";eye.title="পাসওয়ার্ড দেখুন";
+ eye.onclick=function(e){
+  e.preventDefault();
+  var p=$("lpass"),hide=p.type=="password";
+  p.type=hide?"text":"password";
+  eye.textContent=hide?"🙈":"👁️";
+ };
+ $("passWrap").appendChild(eye);
+
+ // Remember Me ও পাসওয়ার্ড ভুলে গেলে
+ $("suHint").insertAdjacentHTML("beforebegin",'<div id="lgOpt"><label><input type="checkbox" id="lgRem">Remember Me</label><a id="lgForgot" href="tel:01713705304">পাসওয়ার্ড ভুলে গেছেন?</a></div>');
+ try{
+  var saved=localStorage.getItem("lgPhone");
+  if(saved){$("lemail").value=saved;$("lgRem").checked=true}
+ }catch(e){}
+
+ // গুগল বাটনে লোগো
+ var g=$("gBtn");
+ g.removeAttribute("style");
+ g.innerHTML='<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">Google দিয়ে ঢুকুন';
+
+ // স্টাফ মোড অনুযায়ী "পাসওয়ার্ড ভুলে গেছেন" দেখানো
+ var oldMode=setMode;
+ setMode=function(m){
+  oldMode(m);
+  $("lgForgot").style.visibility=authMode=="login"?"visible":"hidden";
+  $("lpass").type="password";eye.textContent="👁️";
+ };
+
+ function toast(){
+  var t=$("lgToast");
+  if(!t){t=document.createElement("div");t.id="lgToast";document.body.appendChild(t)}
+  t.textContent="সফলভাবে লগইন হয়েছে!";
+  t.style.display="block";
+  setTimeout(function(){t.style.display="none"},3000);
+ }
+ var oldLogin=doLogin;
+ doLogin=async function(){
+  var phone=$("lemail").value.trim();
+  await oldLogin();
+  if(role=="view")return;
+  try{
+   if($("lgRem").checked)localStorage.setItem("lgPhone",phone);
+   else localStorage.removeItem("lgPhone");
+  }catch(e){}
+  toast();
+ };
+ var oldGoogle=finishGoogle;
+ finishGoogle=async function(u){await oldGoogle(u);toast()};
+})();
+</script>

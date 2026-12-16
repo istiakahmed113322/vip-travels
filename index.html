@@ -2283,21 +2283,16 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
 </script>
 <!-- ===== নতুন লগইন ডিজাইন: এই পুরো অংশটি আপনার ওয়েবসাইট ফাইলের একদম শেষে পেস্ট করুন ===== -->
 <style>
-#loginModal{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);padding:20px;overflow:auto}
-#loginModal .blob{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:lgFloat 8s ease-in-out infinite alternate}
-#loginModal .b1{width:300px;height:300px;background:#ff007f;top:-60px;left:-60px}
-#loginModal .b2{width:340px;height:340px;background:#00d2ff;bottom:-80px;right:-80px;animation-delay:-4s}
-@keyframes lgFloat{to{transform:translate(40px,40px) scale(1.1)}}
-#loginModal .card{position:relative;z-index:1;margin:auto;padding:32px 22px;color:#fff;background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:0 25px 45px rgba(0,0,0,.4)}
+#loginModal{background:rgba(0,0,0,.5);padding:20px;overflow:auto}
+#loginModal .card{position:relative;z-index:1;margin:auto;padding:32px 22px;color:#fff;background:rgba(20,40,75,.96);border:1px solid rgba(201,162,39,.55);border-radius:20px;box-shadow:0 20px 45px rgba(0,0,0,.45)}
 #loginModal h2{margin:0 0 4px;text-align:center;font-size:28px}
 #mTitle{display:block;text-align:center;font-weight:400;font-size:14px;color:rgba(255,255,255,.75);margin-bottom:12px}
 #loginModal .fl{position:relative;margin-top:22px}
-#loginModal .fl input{margin:0;padding:14px 46px 14px 42px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;box-shadow:none}
+#loginModal .fl input{margin:0;padding:14px 46px 14px 14px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;box-shadow:none}
 #loginModal .fl input:focus{border-color:#00d2ff;box-shadow:0 0 15px rgba(0,210,255,.3)}
-#loginModal .fl .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal}
-#loginModal .fl .tx{position:absolute;left:42px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:400;color:rgba(255,255,255,.65);transition:.25s}
-#loginModal .fl input:focus~.tx,#loginModal .fl input:not(:placeholder-shown)~.tx{top:-2px;left:14px;font-size:11px;padding:1px 8px;border-radius:5px;background:#24243e;color:#00d2ff}
-#loginModal .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;padding:8px}
+#loginModal .fl .tx{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-weight:400;color:rgba(255,255,255,.65);transition:.25s}
+#loginModal .fl input:focus~.tx,#loginModal .fl input:not(:placeholder-shown)~.tx{top:-2px;left:14px;font-size:11px;padding:1px 8px;border-radius:5px;background:#14284b;color:#00d2ff}
+#loginModal .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;background:none;border:0;padding:10px;color:#c8d0e0}
 #lgOpt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;font-size:13px}
 #lgOpt label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:13px;color:#ddd}
 #lgOpt input{width:16px;height:16px;margin:0;accent-color:#00d2ff}
@@ -2309,39 +2304,39 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
 #gBtn{background:#fff;color:#1f1f1f;box-shadow:none}
 #gBtn img{width:20px;height:20px;vertical-align:middle;margin-right:10px}
 #loginModal #modeBtn{background:rgba(255,255,255,.1);box-shadow:none}
-#loginModal #signBtn{background:none;border:0;box-shadow:none;color:#ff5aa9}
+#loginModal #signBtn{background:rgba(201,162,39,.12);border:1.5px solid #e6c35c;box-shadow:none;color:#e6c35c}
 #loginModal #loginModal .btn.gray,#loginModal .btn.gray{background:none;border:0;box-shadow:none;color:#bbb}
 #loginErr{color:#ff9db0;text-align:center}
 #loginErr[style*="rgb"]{color:#7dffa8!important}
 #suHint{color:#fff;background:rgba(255,255,255,.1)}
 #lgToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:300;display:none;width:max-content;max-width:90%;padding:12px 18px;border-radius:8px;background:#00d2ff;color:#0f0c29;font-weight:700}
-@media (prefers-reduced-motion:reduce){#loginModal .blob{animation:none}}
 </style>
 <script>
 (function(){
  var modal=$("loginModal"),card=modal.querySelector(".card");
- modal.insertAdjacentHTML("afterbegin",'<div class="blob b1"></div><div class="blob b2"></div>');
  card.insertAdjacentHTML("afterbegin","<h2>স্বাগতম!</h2>");
 
- // ভাসমান লেবেল ও আইকন
- [["nameWrap","👤"],["lemail","📞"],["passWrap","🔒"]].forEach(function(x){
-  var el=$(x[0]),wrap=el.tagName=="LABEL"?el:el.parentNode,input=wrap.querySelector("input");
+ // ভাসমান লেবেল
+ ["nameWrap","lemail","passWrap"].forEach(function(id){
+  var el=$(id),wrap=el.tagName=="LABEL"?el:el.parentNode,input=wrap.querySelector("input");
   var text=wrap.firstChild.textContent.trim();
   wrap.removeChild(wrap.firstChild);
   wrap.classList.add("fl");
   input.placeholder=" ";
-  input.insertAdjacentHTML("afterend",'<span class="tx">'+text+'</span><i class="ic">'+x[1]+'</i>');
+  input.insertAdjacentHTML("afterend",'<span class="tx">'+text+'</span>');
   input.addEventListener("keydown",function(e){if(e.key=="Enter"&&!$("loginGo").disabled)doLogin()});
  });
 
  // পাসওয়ার্ড দেখা / লুকানো
+ var SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+ var EYE=SVG+'</svg>',EYE_OFF=SVG+'<path d="M4 4l16 16"/></svg>';
  var eye=document.createElement("button");
- eye.type="button";eye.className="eye";eye.textContent="👁️";eye.title="পাসওয়ার্ড দেখুন";
+ eye.type="button";eye.className="eye";eye.innerHTML=EYE;eye.title="পাসওয়ার্ড দেখুন";
  eye.onclick=function(e){
   e.preventDefault();
   var p=$("lpass"),hide=p.type=="password";
   p.type=hide?"text":"password";
-  eye.textContent=hide?"🙈":"👁️";
+  eye.innerHTML=hide?EYE_OFF:EYE;
  };
  $("passWrap").appendChild(eye);
 
@@ -2362,7 +2357,7 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
  setMode=function(m){
   oldMode(m);
   $("lgForgot").style.visibility=authMode=="login"?"visible":"hidden";
-  $("lpass").type="password";eye.textContent="👁️";
+  $("lpass").type="password";eye.innerHTML=EYE;
  };
 
  function toast(){

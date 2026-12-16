@@ -2280,4 +2280,96 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
  };
  b.querySelector('span').onclick=function(){b.remove()};
 })();
+</script><!-- ===== নতুন লগইন ডিজাইন: ফাইলের একদম নিচে পেস্ট করুন ===== -->
+<style>
+#loginModal{background:rgba(8,18,38,.72);align-items:flex-start;overflow:auto}
+#loginModal>.card{position:relative;margin:auto;max-width:360px;padding:0 20px 20px;border-radius:24px;overflow:hidden;background:#fff}
+.lg-head{margin:0 -20px 16px;padding:20px 16px 14px;text-align:center;color:#fff;background:linear-gradient(135deg,#0b1830,#2c4f7c);border-bottom:4px solid var(--gold)}
+.lg-head img{width:68px;height:68px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;box-shadow:0 0 0 3px var(--gold)}
+.lg-head div{margin-top:8px;font-size:19px;font-weight:700}
+.lg-x{position:absolute;right:10px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+#mTitle{display:block;text-align:center;font-size:17px;color:var(--rani2)}
+.lg-pass{display:block;position:relative}
+.lg-pass input{padding-right:52px}
+.lg-eye{position:absolute;right:4px;top:5px;bottom:0;width:44px;border:0;background:none;color:#1f3a5f;display:flex;align-items:center;justify-content:center}
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.lg-row label{display:flex;align-items:center;gap:8px;margin:0}
+.lg-row input{width:19px;height:19px;margin:0;accent-color:#14284b}
+.lg-row a{color:#1a73e8;text-decoration:none;font-size:13px}
+#loginErr:not(:empty){background:#fdecec;border-radius:10px;padding:9px 12px}
+#gBtn[style*="block"]{display:flex!important;align-items:center;justify-content:center;gap:10px}
+#gBtn{background:#fff!important;color:#3c4043!important;border:1px solid #dadce0!important;box-shadow:0 1px 3px rgba(60,64,67,.25);font:500 16px Roboto,Arial,sans-serif}
+.gw b{font-weight:700}
+.g-b{color:#4285F4}.g-r{color:#EA4335}.g-y{color:#FBBC05}.g-g{color:#34A853}
+#modeBtn,#signBtn{background:#fff;color:#14284b;border:1.5px solid #14284b;box-shadow:none;font-size:15px}
+#loginModal .btn.gray{display:none}
+#loginGo:disabled::after{content:"";display:inline-block;width:15px;height:15px;margin-left:10px;vertical-align:-2px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:lgspin .7s linear infinite}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function(){
+ function get(s,k){try{return window[s].getItem(k)}catch(e){return null}}
+ function set(s,k,v){try{if(v===null)window[s].removeItem(k);else window[s].setItem(k,v)}catch(e){}}
+
+ // "আমাকে মনে রাখুন" বন্ধ থাকলে ব্রাউজার বন্ধের পর আবার লগইন লাগবে
+ if(get("localStorage","noRemember")==="1"&&!get("sessionStorage","alive"))set("localStorage","rt",null);
+ set("sessionStorage","alive","1");
+
+ var card=document.querySelector("#loginModal>.card");
+
+ card.insertAdjacentHTML("afterbegin",'<div class="lg-head"><img src="logo.png" alt="" onerror="this.style.display=\'none\'"><div>ভিআইপি ট্রাভেলস</div></div><button type="button" class="lg-x" aria-label="বন্ধ করুন">×</button>');
+ card.querySelector(".lg-x").onclick=function(){closeLogin()};
+
+ // পাসওয়ার্ড দেখা / লুকানো
+ var pass=$("lpass"),wrap=document.createElement("span");
+ wrap.className="lg-pass";
+ pass.parentNode.insertBefore(wrap,pass);
+ wrap.appendChild(pass);
+ wrap.insertAdjacentHTML("beforeend",'<button type="button" class="lg-eye"></button>');
+ var eye=wrap.querySelector(".lg-eye");
+ function showPass(on){
+  pass.type=on?"text":"password";
+  eye.setAttribute("aria-label",on?"পাসওয়ার্ড লুকান":"পাসওয়ার্ড দেখুন");
+  eye.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(on?'<path d="M3 3l18 18"/>':'')+'</svg>';
+ }
+ eye.onclick=function(){showPass(pass.type==="password")};
+
+ // মনে রাখুন + পাসওয়ার্ড ভুলে গেলে
+ $("loginErr").insertAdjacentHTML("beforebegin",'<div class="lg-row"><label><input type="checkbox" id="remMe">আমাকে মনে রাখুন</label><a id="lgForgot" href="tel:01713705304">পাসওয়ার্ড ভুলে গেছেন?</a></div>');
+ var rem=$("remMe");
+ rem.checked=get("localStorage","noRemember")!=="1";
+ rem.onchange=function(){
+  set("localStorage","noRemember",rem.checked?null:"1");
+  if(!rem.checked)set("localStorage","lastPhone",null);
+ };
+
+ // Google বাটন: রঙিন লোগো ও নাম
+ $("gBtn").innerHTML='<svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="gw">Sign in with <b class="g-b">G</b><b class="g-r">o</b><b class="g-y">o</b><b class="g-b">g</b><b class="g-g">l</b><b class="g-r">e</b></span>';
+
+ var oldMode=window.setMode;
+ window.setMode=function(m){
+  oldMode(m);
+  showPass(false);
+  $("lgForgot").style.visibility=authMode==="login"?"visible":"hidden";
+  if(!$("lemail").value)$("lemail").value=get("localStorage","lastPhone")||"";
+ };
+ var oldClose=window.closeLogin;
+ window.closeLogin=function(){
+  if(role!=="view"){
+   var p=$("lemail").value.trim();
+   if(rem.checked&&p)set("localStorage","lastPhone",p);
+  }
+  $("lpass").value="";
+  showPass(false);
+  oldClose();
+ };
+
+ // কিবোর্ডের Enter চাপলে লগইন, Esc চাপলে বন্ধ
+ card.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.tagName==="INPUT"&&!$("loginGo").disabled)doLogin();
+  if(e.key==="Escape")closeLogin();
+ });
+ $("lemail").setAttribute("inputmode","tel");
+ showPass(false);
+})();
 </script>

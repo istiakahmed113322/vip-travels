@@ -2266,4 +2266,18 @@ init();
 </html>
 <script>
 document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.json">');
+(function(){
+ if(matchMedia('(display-mode: standalone)').matches)return;
+ var ev=null,b=document.createElement('div');
+ b.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:95;display:flex;align-items:center;gap:10px;padding:10px;background:#fff;color:#14284b;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+ b.innerHTML='<img src="logo.png" width="44" height="44"><b style="flex:1">ভিআইপি ট্রাভেলস অ্যাপ</b><button style="padding:9px 14px;border:0;border-radius:10px;background:#14284b;color:#fff">ইনস্টল</button><span style="padding:6px;font-size:18px">✕</span>';
+ document.body.appendChild(b);
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
+ addEventListener('appinstalled',function(){b.remove()});
+ b.querySelector('button').onclick=function(){
+  if(ev){ev.prompt();ev=null;b.remove()}
+  else alert('কয়েক সেকেন্ড পরে আবার চাপুন, অথবা ব্রাউজারের মেনু থেকে "Add to Home screen" চাপুন।');
+ };
+ b.querySelector('span').onclick=function(){b.remove()};
+})();
 </script>

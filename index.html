@@ -2372,4 +2372,85 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
  $("lemail").setAttribute("inputmode","tel");
  showPass(false);
 })();
+</script><!-- ===== গাড়ির নাম্বার বাদ + প্রতিদিনের তারিখ: ফাইলের একদম নিচে পেস্ট করুন ===== -->
+<script>
+(function(){
+ var TZ="Asia/Dhaka",DAY="";
+ function today(){return new Date().toLocaleDateString("en-CA",{timeZone:TZ})}
+ function bn(d){return new Date((d||today())+"T12:00:00+06:00").toLocaleDateString("bn-BD",{timeZone:TZ,day:"numeric",month:"long",year:"numeric"})}
+ function noBus(d){
+  if(d&&typeof d=="object"){delete d.bus;for(var k in d){if(d[k]&&typeof d[k]=="object")delete d[k].bus}}
+  return d;
+ }
+
+ // বুকিং আলাদা থাকে প্রতিদিনের জন্য, বন্ধ (BLOCK) সিট সব দিন বন্ধ থাকে
+ var raw=window.api;
+ window.api=async function(path,method,body,retry){
+  var m=method||"GET",p=path.split("/");
+  if(p[0]=="seats"&&p[1]&&p[1].indexOf("~")<0&&DAY!="old"){
+   var dp=p.slice();dp[1]+="~"+(DAY||today());dp=dp.join("/");
+   if(p.length==2&&m=="GET"){
+    var base=(await raw(path))||{},day=(await raw(dp))||{},out={};
+    [base,day].forEach(function(src,n){
+     for(var s in src)for(var g in src[s]){
+      if(n==1||src[s][g]==="BLOCK"){out[s]=out[s]||{};out[s][g]=src[s][g]}
+     }
+    });
+    return out;
+   }
+   if(p.length==4){
+    var b=await raw(path);
+    if(m=="GET")return b==="BLOCK"?b:raw(dp);
+    if(body==="BLOCK"||(body===null&&b==="BLOCK"))return raw(path,m,body);
+    return raw(dp,m,body);
+   }
+  }
+  if(m=="PUT"&&body&&p.length==2&&(p[0]=="tickets"||p[0]=="orders")){
+   delete body.bus;
+   var d=DAY=="old"?"":(DAY||today());
+   if(d){
+    body.day=d;
+    if(String(body.depart||"").indexOf("📅")!=0)body.depart="📅 "+bn(d)+(body.depart?" · "+body.depart:"");
+   }
+  }
+  var r=await raw(path,method,body,retry);
+  return (m=="GET"&&/^(trips|orders|tickets)(\/[^\/]+)?$/.test(path))?noBus(r):r;
+ };
+
+ // পুরনো অর্ডার/টিকিট যে দিনের, সেই দিনের সিটে কাজ হবে
+ function onDay(name,pick){
+  var f=window[name];
+  window[name]=async function(x){
+   var o=pick(x);DAY=(o&&o.day)||"old";
+   try{return await f(x)}finally{DAY=""}
+  };
+ }
+ onDay("approveOrder",function(id){return ordersData[id]});
+ onDay("rejectOrder",function(id){return ordersData[id]});
+ onDay("cancelTicket",function(t){return t});
+
+ window.tripCard=function(id,sel){
+  var t=trips[id];if(!t)return "";
+  var st=t.stops||[],pr=periodOf(t.depart),fr=fareText(t);
+  return '<div class="tc'+(sel?' sel':'')+'" onclick="pickTrip(\''+id+'\')">'+
+   '<div class="tc-1"><div class="tc-bus">'+(sel?'✔ ':'')+'📅 '+bn()+'</div>'+(pr?'<span class="tc-b '+pr.c+'">'+pr.t+'</span>':'')+'</div>'+
+   '<div class="tc-2"><b>'+esc(st[0]||"")+'</b> ➜ <b>'+esc(st[st.length-1]||"")+'</b></div>'+
+   '<div class="tc-3"><span>🕒 '+esc(t.depart||"—")+'</span>'+(fr?'<b>'+esc(fr.big)+'</b>':'')+'</div></div>';
+ };
+ var th=window.ticketHTML;
+ window.ticketHTML=function(t,pr){return th(t,pr).replace(/<div><small>গাড়ি<\/small><b>[\s\S]*?<\/b><\/div>/,"")};
+
+ // গাড়ির নাম্বারের ঘর লুকানো
+ ["tBus","etBus"].forEach(function(i){$(i).value="";$(i).parentNode.style.display="none"});
+ $("tDepart").parentNode.firstChild.textContent="ছাড়ার সময় (তারিখ নিজে থেকে বসবে)";
+ $("tDepart").placeholder="যেমন: সকাল ৭:৩০";
+
+ // রাত ১২টার পর নতুন দিনের সিট প্ল্যান
+ var last=today();
+ setInterval(function(){
+  if(today()!==last){last=today();picked=[];drawTripPick();watchSeats();drawPlan()}
+ },30000);
+
+ restartListeners();
+})();
 </script>

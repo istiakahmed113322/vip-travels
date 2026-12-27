@@ -2453,4 +2453,186 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
 
  restartListeners();
 })();
+</script><!-- ===== নতুন: গাড়ি অমিট + রিফান্ড + ছোট ইনস্টল অ্যারো (ফাইলের একদম নিচে পেস্ট করুন) ===== -->
+<style>
+#installBtn,#am_app,#a_app{display:none!important}
+#dlBtn{position:fixed;left:16px;bottom:104px;width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:#14284b;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:25}
+.om-box{margin-top:14px;padding:18px 12px;border-radius:14px;background:#9b1c31;color:#fff;text-align:center;font-size:15px;line-height:1.7}
+.om-box b{display:block;font-size:24px}
+.om-gray{filter:grayscale(1);opacity:.35;pointer-events:none}
+.om-tk{padding:10px;background:#9b1c31;color:#fff;text-align:center;font-weight:bold;font-size:14px}
+</style>
+<script>
+(function(){
+ var OM={};
+ function dday(){return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Dhaka"})}
+ function bnd(d){return new Date(d+"T12:00:00+06:00").toLocaleDateString("bn-BD",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"})}
+ function isOm(id,d){return !!(id&&OM[id+"~"+(d||dday())])}
+ function tname(id){var t=trips[id];return t?(t.route+(t.depart?" · "+t.depart:"")):id}
+
+ /* ---------- সিট প্ল্যানে অমিট দেখানো ---------- */
+ var oDraw=window.drawPlan;
+ window.drawPlan=function(){
+  oDraw();
+  if(!isOm(curTrip)){$("saleBox").style.display="block";return}
+  picked=[];drawPicked();
+  var r=OM[curTrip+"~"+dday()].reason;
+  $("plan").innerHTML='<div class="om-box"><b>🚫 গাড়ি অমিট</b>আজকের এই ট্রিপটি বাতিল করা হয়েছে।'+(r?'<br>কারণ: '+esc(r):'')+'<br>যাঁরা টিকিট কেটেছেন, তাঁরা রিফান্ড পাবেন।</div><div class="om-gray">'+$("plan").innerHTML+'</div>';
+  $("cBooked").textContent=0;$("cFree").textContent=0;
+  $("saleBox").style.display="none";
+ };
+ var oTap=window.seatTap;
+ window.seatTap=function(id){if(!isOm(curTrip))oTap(id)};
+ var oCard=window.tripCard;
+ window.tripCard=function(id,sel){
+  var h=oCard(id,sel);
+  return isOm(id)?h.replace('<div class="tc-2">','<div class="tc-2" style="color:#9b1c31;font-weight:bold">🚫 আজ অমিট</div><div class="tc-2">'):h;
+ };
+ var oSell=window.sell;
+ window.sell=async function(){
+  if(curTrip){
+   try{
+    var x=await api("settings/omit/"+curTrip+"~"+dday());
+    if(x){OM[curTrip+"~"+dday()]=x;drawTripPick();drawPlan();alert("এই গাড়িটি অমিট করা হয়েছে, টিকিট কাটা যাবে না");return}
+   }catch(e){err();return}
+  }
+  return oSell();
+ };
+ var oTk=window.ticketHTML;
+ window.ticketHTML=function(t,pr){
+  var h=oTk(t,pr);
+  if(!t.omitted)return h;
+  var s=t.refund=="done"?"✅ রিফান্ড দেওয়া হয়েছে":"⏳ রিফান্ড অপেক্ষমাণ";
+  return h.replace('<div class="tk-route">','<div class="om-tk">🚫 গাড়ি অমিট — '+s+'</div><div class="tk-route">');
+ };
+
+ /* ---------- অ্যাডমিন সেকশন ---------- */
+ $("am_block").insertAdjacentHTML("afterend",'<button id="am_omit" onclick="aGo(\'omit\')">🚍 গাড়ি অমিট / রিফান্ড</button>');
+ $("a_block").insertAdjacentHTML("afterend",
+  '<div class="card asec" id="a_omit"><b>🚍 গাড়ি অমিট</b>'+
+  '<div class="hint">অমিট করলে ওই দিনের সব টিকিট ও অপেক্ষমাণ অর্ডার বাতিল হয়ে নিচের রিফান্ড তালিকায় আসবে। <b>টাকা নিজে থেকে যাবে না</b> — বিকাশ/নগদ/রকেটে পাঠিয়ে "রিফান্ড দেওয়া হয়েছে" চাপুন।</div>'+
+  '<label>ট্রিপ<select id="omTrip"></select></label>'+
+  '<label>তারিখ<input id="omDate" type="date"></label>'+
+  '<label>কারণ (ঐচ্ছিক)<input id="omWhy" placeholder="যেমন: যান্ত্রিক ত্রুটি"></label>'+
+  '<button class="btn red" id="omBtn" onclick="omitGo()">🚫 গাড়ি অমিট করুন</button>'+
+  '<div class="gh2">অমিট করা গাড়ি</div><div id="omList"></div>'+
+  '<div class="gh2">রিফান্ড তালিকা</div><div id="omSum" style="margin-top:8px;font-size:14px"></div>'+
+  '<button class="btn gray" onclick="omitRefunds()">🔄 রিফ্রেশ</button><div id="omRef"></div></div>');
+ A_ALL.push("omit");
+ aNames.omit="🚍 গাড়ি অমিট / রিফান্ড";
+
+ function drawOmAdmin(){
+  var sel=$("omTrip"),cur=sel.value;
+  sel.innerHTML=tripKeys.map(function(id){return '<option value="'+esc(id)+'">'+esc(tname(id))+'</option>'}).join("")||'<option value="">কোনো ট্রিপ নেই</option>';
+  if(trips[cur])sel.value=cur;
+  if(!$("omDate").value)$("omDate").value=dday();
+  $("omList").innerHTML=Object.keys(OM).sort().reverse().map(function(k){
+   var p=k.split("~");
+   return '<div class="row"><span>'+esc(tname(p[0]))+'<small>'+bnd(p[1])+(OM[k].reason?' · '+esc(OM[k].reason):'')+'</small></span><span class="bt" style="flex-direction:column;gap:6px"><button class="small ed" onclick="omitRecheck(\''+esc(k)+'\')">আবার চেক</button><button class="small gr" onclick="omitUndo(\''+esc(k)+'\')">চালু করুন</button></span></div>';
+  }).join("")||'<div style="color:#7a7058;font-size:14px;margin-top:6px">কোনো গাড়ি অমিট করা নেই</div>';
+ }
+ var oGo=window.aGo;
+ window.aGo=function(id){oGo(id);if(aSec=="omit"){drawOmAdmin();omitRefunds()}};
+
+ async function freeSeats(id,d,x,val){
+  var ss=[].concat(x.seats||[]);
+  for(var i=0;i<ss.length;i++){
+   for(var g=x.fromIdx;g<x.toIdx;g++){
+    var p="seats/"+id+"~"+d+"/"+ss[i]+"/s"+g;
+    if((await api(p))===val)await api(p,"PUT",null);
+   }
+  }
+ }
+ // ওই দিনের সব টিকিট ও অপেক্ষমাণ অর্ডার বাতিল করে রিফান্ডে তোলা (বারবার চালালেও সমস্যা নেই)
+ async function cancelAll(id,d){
+  var tk=(await api("tickets"))||{},od=(await api("orders"))||{},n=0,k,x;
+  for(k in tk){
+   x=tk[k];
+   if(!x||x.trip!==id||x.day!==d||x.cancelled)continue;
+   await api("tickets/"+k,"PATCH",{cancelled:true,omitted:true,refund:"pending"});
+   await freeSeats(id,d,x,k);n++;
+  }
+  for(k in od){
+   x=od[k];
+   if(!x||x.trip!==id||x.day!==d||x.status!="pending")continue;
+   await api("orders/"+k,"PATCH",{status:"rejected",omitted:true,refund:"pending"});
+   await freeSeats(id,d,x,"P"+k);n++;
+  }
+  return n;
+ }
+ async function run(id,d){
+  $("omBtn").disabled=true;$("omBtn").textContent="অপেক্ষা করুন...";
+  try{
+   var n=await cancelAll(id,d);
+   alert("অমিট সম্পন্ন। "+n+" টি টিকিট/অর্ডার রিফান্ড তালিকায় এসেছে।");
+  }catch(e){alert("সবগুলো বাতিল করা যায়নি। নেট ঠিক হলে 'আবার চেক' চাপুন।")}
+  $("omBtn").disabled=false;$("omBtn").textContent="🚫 গাড়ি অমিট করুন";
+  drawOmAdmin();omitRefunds();drawTripPick();drawPlan();
+ }
+ window.omitGo=async function(){
+  if(role!="admin"){deny();return}
+  var id=$("omTrip").value,d=$("omDate").value,why=$("omWhy").value.trim();
+  if(!trips[id]||!d){alert("ট্রিপ ও তারিখ বেছে নিন");return}
+  if(!confirm(tname(id)+"\n"+bnd(d)+"\n\nএই গাড়ি অমিট করবেন? সব টিকিট বাতিল হবে, এটা ফেরানো যাবে না।"))return;
+  var v={ts:Date.now(),by:email,reason:why};
+  try{await api("settings/omit/"+id+"~"+d,"PUT",v)}
+  catch(e){alert("সেভ হয়নি। নেট অথবা Firebase Rules-এর \"settings\" অনুমতি দেখুন।");return}
+  OM[id+"~"+d]=v;$("omWhy").value="";
+  await run(id,d);
+ };
+ window.omitRecheck=function(k){var p=k.split("~");if(role=="admin")run(p[0],p[1])};
+ window.omitUndo=async function(k){
+  if(role!="admin")return;
+  if(!confirm("গাড়িটি আবার চালু করবেন? আগে বাতিল হওয়া টিকিট বাতিলই থাকবে, রিফান্ড দিতে হবে।"))return;
+  try{await api("settings/omit/"+k,"PUT",null);delete OM[k];drawOmAdmin();drawTripPick();drawPlan()}catch(e){err()}
+ };
+
+ window.omitRefunds=async function(){
+  if(role!="admin")return;
+  try{
+   var tk=(await api("tickets"))||{},od=(await api("orders"))||{},pay={},a=[],k,x;
+   for(k in od){x=od[k];if(x&&x.tno)pay[x.tno]=x}
+   for(k in tk){x=tk[k];if(x&&x.omitted&&x.refund)a.push({type:"tickets",key:k,x:x,o:pay[k],label:k})}
+   for(k in od){x=od[k];if(x&&x.omitted&&x.refund)a.push({type:"orders",key:k,x:x,o:x,label:"অর্ডার (পেমেন্ট যাচাই হয়নি)"})}
+   a.sort(function(p,q){return (p.x.refund=="done")-(q.x.refund=="done")||(q.x.ts||0)-(p.x.ts||0)});
+   var due=0,cnt=0;
+   $("omRef").innerHTML=a.map(function(r){
+    var t=r.x,done=t.refund=="done";
+    if(!done){due+=+t.fare||0;cnt++}
+    return '<div class="row" style="align-items:flex-start"><span><b>'+esc(t.fare)+' টাকা</b> · '+esc(t.name||"")+' ('+esc(t.phone)+')<small>'+esc(r.label)+' · সিট '+esc(lbls(t.seats))+' · '+esc(t.from)+' → '+esc(t.to)+'<br>'+(t.day?bnd(t.day):'')+'<br>'+(r.o?esc(r.o.method||"")+' · TrxID: '+esc(r.o.trx||""):'কাউন্টার থেকে কাটা')+'<br>'+(done?'✅ রিফান্ড দেওয়া হয়েছে'+(t.refundTrx?' ('+esc(t.refundTrx)+')':''):'⏳ অপেক্ষমাণ')+'</small></span>'+
+     (done?'':'<span class="bt" style="flex-direction:column;gap:6px"><a class="small ed" style="text-decoration:none;text-align:center;margin:0" href="tel:'+esc(telOf(t.phone))+'">📞 কল</a><button class="small gr" style="margin:0" onclick="omitPaid(\''+r.type+'\',\''+esc(r.key)+'\')">রিফান্ড<br>দেওয়া হয়েছে</button></span>')+'</div>';
+   }).join("")||'<div style="color:#7a7058;font-size:14px;margin-top:6px">কোনো রিফান্ড নেই</div>';
+   $("omSum").innerHTML='বাকি রিফান্ড: <b>'+cnt+' টি</b> · <b>'+due+' টাকা</b>';
+  }catch(e){err()}
+ };
+ window.omitPaid=async function(type,key){
+  if(role!="admin")return;
+  var r=prompt("টাকা পাঠিয়ে থাকলে রিফান্ডের TrxID লিখুন (নগদ দিলে ফাঁকা রাখুন)","");
+  if(r===null)return;
+  try{await api(type+"/"+key,"PATCH",{refund:"done",refundTrx:r.trim(),refundTs:Date.now()});omitRefunds()}catch(e){err()}
+ };
+
+ // সব ভিজিটরের কাছে অমিটের খবর পৌঁছানো
+ listen("settings/omit",function(d){
+  OM=(d&&typeof d=="object")?d:{};
+  drawTripPick();drawPlan();
+  if(role=="admin"&&aSec=="omit")drawOmAdmin();
+ },8000);
+
+ /* ---------- ছোট ইনস্টল অ্যারো ---------- */
+ if(!matchMedia("(display-mode: standalone)").matches){
+  var ev=null,b=document.createElement("button");
+  b.id="dlBtn";b.type="button";b.title="অ্যাপ ইনস্টল";b.setAttribute("aria-label","অ্যাপ ইনস্টল");
+  b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M6 11l6 6 6-6M5 21h14"/></svg>';
+  document.body.appendChild(b);
+  addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e});
+  addEventListener("appinstalled",function(){b.remove()});
+  b.onclick=function(){
+   var help=/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari-র Share বাটন চেপে "Add to Home Screen" চাপুন।':'ব্রাউজারের ⋮ মেনু → "Install app" বা "Add to Home screen" → "Install" চাপুন।';
+   if(!ev){alert(help);return}
+   try{ev.prompt()}catch(e){alert(help)}
+   ev=null;
+  };
+ }
+})();
 </script>

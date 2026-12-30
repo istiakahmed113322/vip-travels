@@ -300,8 +300,8 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
 .sw.yellow{background:linear-gradient(180deg,#f4ea3c,#fffef0);border-color:#2a7fc9}
 .sw.green{background:linear-gradient(180deg,#d7f0df,#fff);border-color:#1b5e3a}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<link rel="preconnect" href="https://vip-travels-d2a1e-default-rtdb.firebaseio.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
 </head><body>
 <div id="maintBar">⚠️ মেইনটেনেন্স মোড চালু আছে — সাধারণ ভিজিটররা ওয়েবসাইট দেখতে পাচ্ছেন না, শুধু অ্যাডমিন দেখতে পাচ্ছেন</div>
 
@@ -649,7 +649,14 @@ var MAINT_DEFAULT="আমাদের ওয়েবসাইটে এই ম�
 DB=DB.replace(/\/+$/,"");
 
 /* ---------- গুগল সাইন ইন ---------- */
-firebase.initializeApp({apiKey:API_KEY,authDomain:"vip-travels-d2a1e.firebaseapp.com",projectId:"vip-travels-d2a1e"});
+// গুগল লগইনের লাইব্রেরি পেছনে লোড হবে, পেজ এর জন্য আটকে থাকবে না
+var fbP=null;
+function loadFB(){
+ function js(n){return new Promise(function(ok,no){var s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/10.12.2/"+n;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ if(!fbP)fbP=js("firebase-app-compat.js").then(function(){return js("firebase-auth-compat.js")}).then(function(){firebase.initializeApp({apiKey:API_KEY,authDomain:"vip-travels-d2a1e.firebaseapp.com",projectId:"vip-travels-d2a1e"})}).catch(function(e){fbP=null;throw e});
+ return fbP;
+}
+loadFB().catch(function(){});
 async function finishGoogle(u){
  idToken=await u.getIdToken();refreshTok=u.refreshToken;
  email=(u.email||"").toLowerCase();uid=u.uid;
@@ -661,14 +668,17 @@ async function finishGoogle(u){
 }
 async function googleLogin(){
  $("loginErr").style.color="";$("loginErr").textContent="";
- var prov=new firebase.auth.GoogleAuthProvider();
- prov.setCustomParameters({prompt:"select_account"});
+ var prov;
  try{
+  await loadFB();
+  prov=new firebase.auth.GoogleAuthProvider();
+  prov.setCustomParameters({prompt:"select_account"});
   var res=await firebase.auth().signInWithPopup(prov);
   await finishGoogle(res.user);
  }catch(e){
   var c=(e&&e.code)||"";
   if(c=="auth/popup-blocked"||c=="auth/operation-not-supported-in-this-environment"){
+   try{sessionStorage.setItem("gr","1")}catch(x){}
    firebase.auth().signInWithRedirect(prov);return;
   }
   if(c=="auth/popup-closed-by-user"||c=="auth/cancelled-popup-request")return;
@@ -948,8 +958,7 @@ function restartListeners(){
 }
 
 /* ---------- সাপোর্ট / যোগাযোগ ---------- */
-function toggleSup(){
- var p=$("supPanel");
+function toggleSup(){var p=$("supPanel");
  p.style.display=p.style.display=="block"?"none":"block";
 }
 $("supPanel").addEventListener("click",function(e){e.stopPropagation()});
@@ -1909,8 +1918,7 @@ async function approveOrder(oid){
  if(!o||o.status!="pending")return;
  if(!confirm((o.name?o.name+" ":"")+"("+o.phone+")\n"+o.fare+" টাকা · "+(o.method||"")+" TrxID: "+o.trx+"\n\nপেমেন্ট পেয়েছেন? অ্যাপ্রুভ করে টিকিট তৈরি করবেন?"))return;
  try{
-  var pid=normId(o.phone);
-  var cuid=o.guid||await getCustUid(pid,PW_KEY+o.phone);
+  var pid=normId(o.phone);var cuid=o.guid||await getCustUid(pid,PW_KEY+o.phone);
   var hold="P"+oid,paths=orderPaths(o),i;
   for(i=0;i<paths.length;i++){
    if((await api(paths[i]))!==hold)throw new Error("nohold");
@@ -2232,9 +2240,8 @@ async function setStaff(){
 async function init(){
  applyRole();
  // আগে সাইটের ডাটা আনা শুরু (লগইন যাচাইয়ের জন্য অপেক্ষা না করে), যাতে সাদা স্ক্রিন কম থাকে
- restartListeners();
  try{
-  try{var rr=await firebase.auth().getRedirectResult();if(rr&&rr.user)await finishGoogle(rr.user)}catch(x){}
+  try{if(sessionStorage.getItem("gr")){sessionStorage.removeItem("gr");await loadFB();var rr=await firebase.auth().getRedirectResult();if(rr&&rr.user)await finishGoogle(rr.user)}}catch(x){}
   var rt=null;
   try{rt=localStorage.getItem("rt")}catch(e){}
   if(rt&&!email){
@@ -2253,7 +2260,7 @@ async function init(){
  }
  try{var sd=await api("settings");setts=(sd&&typeof sd=="object")?sd:{}}catch(e){}
  applyRole();
- restartListeners();
+ if(email)restartListeners();
  startMaintPoll();
  track();
  if(email)trackUser();
@@ -2390,7 +2397,7 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
   if(p[0]=="seats"&&p[1]&&p[1].indexOf("~")<0&&DAY!="old"){
    var dp=p.slice();dp[1]+="~"+(DAY||today());dp=dp.join("/");
    if(p.length==2&&m=="GET"){
-    var base=(await raw(path))||{},day=(await raw(dp))||{},out={};
+    var both=await Promise.all([raw(path),raw(dp)]),base=both[0]||{},day=both[1]||{},out={};
     [base,day].forEach(function(src,n){
      for(var s in src)for(var g in src[s]){
       if(n==1||src[s][g]==="BLOCK"){out[s]=out[s]||{};out[s][g]=src[s][g]}
@@ -2671,12 +2678,9 @@ body nav{background:rgba(255,255,255,.12);
 body nav button{color:#0b1830;font-weight:700;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 8px #fff}
 body nav button svg{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)}
 body nav button.on{background:rgba(255,255,255,.8);text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.18),inset 0 1px 0 #fff}
-</style><!-- ===== মেইনটেনেন্স টাইমার + অটো অন + নতুন ডিজাইন + স্পিড (ফাইলের একদম নিচে পেস্ট করুন) ===== -->
+</style>
+<!-- ===== মেইনটেনেন্স টাইমার + অটো অন + নতুন ডিজাইন + স্পিড (ফাইলের একদম নিচে পেস্ট করুন) ===== -->
 <style>
-/* স্পিড: স্ক্রল আটকানো ভারী ইফেক্ট বন্ধ */
-body{background-attachment:scroll}
-body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.93)}
-
 /* মেইনটেনেন্স স্ক্রিন */
 #maintOv{background:linear-gradient(160deg,#060d1f 0%,#132a52 55%,#0a142b 100%)}
 #maintOv .blob{display:block;position:fixed;border-radius:50%;pointer-events:none;animation:mtFloat 9s ease-in-out infinite}

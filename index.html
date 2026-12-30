@@ -2671,4 +2671,208 @@ body nav{background:rgba(255,255,255,.12);
 body nav button{color:#0b1830;font-weight:700;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 8px #fff}
 body nav button svg{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)}
 body nav button.on{background:rgba(255,255,255,.8);text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+</style><!-- ===== মেইনটেনেন্স টাইমার + অটো অন + নতুন ডিজাইন + স্পিড (ফাইলের একদম নিচে পেস্ট করুন) ===== -->
+<style>
+/* স্পিড: স্ক্রল আটকানো ভারী ইফেক্ট বন্ধ */
+body{background-attachment:scroll}
+body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.93)}
+
+/* মেইনটেনেন্স স্ক্রিন */
+#maintOv{background:linear-gradient(160deg,#060d1f 0%,#132a52 55%,#0a142b 100%)}
+#maintOv .blob{display:block;position:fixed;border-radius:50%;pointer-events:none;animation:mtFloat 9s ease-in-out infinite}
+#maintOv .b1{width:320px;height:320px;top:-90px;left:-110px;background:radial-gradient(circle,rgba(201,162,39,.38),transparent 68%)}
+#maintOv .b2{width:360px;height:360px;bottom:-120px;right:-130px;background:radial-gradient(circle,rgba(74,128,210,.45),transparent 68%);animation-delay:-3s}
+#maintOv .b3{width:220px;height:220px;top:45%;left:60%;background:radial-gradient(circle,rgba(155,28,49,.3),transparent 68%);animation-delay:-6s}
+#maintOv .mcard{max-width:390px;padding:28px 18px 20px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(230,195,92,.45);animation:mtIn .5s ease both}
+#maintOv .mlogo{animation:mtGlow 2.4s ease-in-out infinite}
+#maintOv .mico{display:block;font-size:34px;margin:14px 0 0;animation:mtSwing 2.6s ease-in-out infinite}
+#maintOv h2{font-size:22px;line-height:1.4}
+#mtBox{display:none;margin:0 0 16px}
+#mtBox .mt-cap{font-size:13px;letter-spacing:.5px;color:#f1d57a;margin-bottom:8px}
+.mt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mt-grid.nod{grid-template-columns:repeat(3,1fr)}
+.mt-grid.nod .mt-d{display:none}
+.mt-grid div{padding:10px 2px 7px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(230,195,92,.5)}
+.mt-grid b{display:block;font-size:28px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.mt-grid small{font-size:11px;color:#e9dfc0}
+.mt-bar{height:7px;margin-top:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden}
+.mt-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a227,#f1d57a);transition:width 1s linear}
+#mtAt{margin-top:8px;font-size:13px;opacity:.85}
+#mtWait{display:none;padding:16px 12px;border-radius:16px;background:rgba(201,162,39,.16);border:1px solid rgba(230,195,92,.6);font-size:14px;line-height:1.7}
+#mtWait b{display:block;font-size:19px;color:#f1d57a}
+.mt-dots i{display:inline-block;width:8px;height:8px;margin:8px 3px 0;border-radius:50%;background:#f1d57a;animation:mtDot 1.2s infinite}
+.mt-dots i:nth-child(2){animation-delay:.2s}
+.mt-dots i:nth-child(3){animation-delay:.4s}
+@keyframes mtFloat{50%{transform:translateY(24px) scale(1.06)}}
+@keyframes mtIn{from{opacity:0;transform:translateY(18px)}}
+@keyframes mtGlow{0%,100%{box-shadow:0 0 0 3px #c9a227,0 0 12px rgba(230,195,92,.3)}50%{box-shadow:0 0 0 3px #e6c35c,0 0 32px rgba(230,195,92,.75)}}
+@keyframes mtSwing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes mtDot{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* অ্যাডমিন কার্ড */
+.mt-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt-checks .pmrow{margin-top:12px;font-size:14px}
+.mt-quick{display:flex;gap:6px;margin-top:8px}
+.mt-quick button{flex:1;margin:0}
 </style>
+<script>
+(function(){
+ var offset=0,lastOn=false;
+ function now(){return Date.now()+offset}
+ function until(){return +(setts&&setts.until)||0}
+ function hasTimer(){return !!(setts&&setts.showTimer&&until())}
+ function bnNum(n){return String(n).padStart(2,"0").replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯".charAt(d)})}
+ function bnTime(ts){return new Date(ts).toLocaleString("bn-BD",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}
+ function toInput(ts){return new Date(ts-new Date(ts).getTimezoneOffset()*60000).toISOString().slice(0,16)}
+
+ /* অটো অন: সময় পার হলে সবার ফোনে সাইট নিজে থেকেই খুলে যাবে */
+ window.maintOn=function(){
+  if(!setts||setts.maintenance!==true)return false;
+  return !(hasTimer()&&setts.autoOn===true&&now()>=until());
+ };
+
+ /* ---------- ভিজিটরের স্ক্রিন ---------- */
+ $("maintTxt").insertAdjacentHTML("afterend",
+  '<div id="mtBox"><div id="mtRun"><div class="mt-cap">⏳ ওয়েবসাইট চালু হতে বাকি</div><div class="mt-grid" id="mtGrid">'+
+  '<div class="mt-d"><b id="mtD"></b><small>দিন</small></div><div><b id="mtH"></b><small>ঘণ্টা</small></div><div><b id="mtM"></b><small>মিনিট</small></div><div><b id="mtS"></b><small>সেকেন্ড</small></div></div>'+
+  '<div class="mt-bar"><i id="mtFill"></i></div><div id="mtAt"></div></div>'+
+  '<div id="mtWait"><b>অনুগ্রহ করে অপেক্ষা করুন</b>কাজ প্রায় শেষ। খুব শীঘ্রই ওয়েবসাইট চালু করা হবে।<div class="mt-dots"><i></i><i></i><i></i></div></div></div>');
+
+ function paint(){
+  var show=hasTimer()&&setts.maintenance===true;
+  $("mtBox").style.display=show?"block":"none";
+  if(!show)return;
+  var left=Math.max(0,until()-now()),s=Math.ceil(left/1000),d=Math.floor(s/86400);
+  $("mtRun").style.display=left?"block":"none";
+  $("mtWait").style.display=left?"none":"block";
+  $("mtGrid").className="mt-grid"+(d?"":" nod");
+  $("mtD").textContent=bnNum(d);
+  $("mtH").textContent=bnNum(Math.floor(s/3600)%24);
+  $("mtM").textContent=bnNum(Math.floor(s/60)%60);
+  $("mtS").textContent=bnNum(s%60);
+  $("mtAt").textContent="সম্ভাব্য সময়: "+bnTime(until());
+  var total=until()-(+setts.since||until());
+  $("mtFill").style.width=total>0?Math.min(100,100*(1-left/total))+"%":"0";
+ }
+
+ var oApply=window.applyMaint;
+ window.applyMaint=function(){
+  oApply();
+  lastOn=maintOn();
+  $("mtSaveBtn").style.display=lastOn?"block":"none";
+  paint();
+ };
+ setInterval(function(){
+  if(maintOn()!==lastOn)applyMaint();else paint();
+ },1000);
+
+ /* ---------- অ্যাডমিন প্যানেল ---------- */
+ $("mMsg").parentNode.insertAdjacentHTML("afterend",
+  '<div class="mt-checks"><label class="pmrow"><input type="checkbox" id="mtShow"><span>⏱️ টাইমার দেখান</span></label>'+
+  '<label class="pmrow"><input type="checkbox" id="mtAuto"><span>⚡ অটো অন</span></label></div>'+
+  '<div id="mtSet" style="display:none"><label>কখন ওয়েবসাইট চালু হবে<input id="mtUntil" type="datetime-local"></label>'+
+  '<div class="mt-quick"><button type="button" class="small ed" data-min="30">৩০ মিনিট পর</button><button type="button" class="small ed" data-min="60">১ ঘণ্টা পর</button><button type="button" class="small ed" data-min="180">৩ ঘণ্টা পর</button></div>'+
+  '<div class="hint">অটো অন টিক থাকলে সময় শেষে সাইট নিজে থেকেই চালু হবে। টিক না থাকলে "অপেক্ষা করুন" দেখাবে, আপনি চালু করলে তবেই খুলবে।</div></div>');
+ $("mBtn").insertAdjacentHTML("afterend",'<button class="btn" id="mtSaveBtn" style="display:none">💾 টাইমার ও বার্তা আপডেট করুন</button>');
+
+ function syncForm(){
+  var on=$("mtShow").checked;
+  $("mtSet").style.display=on?"block":"none";
+  $("mtAuto").disabled=!on;
+  if(!on)$("mtAuto").checked=false;
+ }
+ $("mtShow").onchange=syncForm;
+ Array.prototype.forEach.call(document.querySelectorAll(".mt-quick button"),function(b){
+  b.onclick=function(){$("mtUntil").value=toInput(now()+b.getAttribute("data-min")*60000+59000)};
+ });
+ syncForm();
+
+ var oGo=window.aGo;
+ window.aGo=function(id){
+  oGo(id);
+  if(aSec!="maint")return;
+  $("mtShow").checked=!!(setts&&setts.showTimer);
+  $("mtAuto").checked=!!(setts&&setts.autoOn);
+  $("mtUntil").value=until()>now()?toInput(until()):"";
+  syncForm();
+ };
+
+ function formData(){
+  var show=$("mtShow").checked,t=show?new Date($("mtUntil").value).getTime():0;
+  if(show&&!(t>now())){alert("ভবিষ্যতের একটা সঠিক সময় দিন");return null}
+  return {msg:$("mMsg").value.trim(),showTimer:show,until:t,autoOn:show&&$("mtAuto").checked,since:now(),by:email,ts:Date.now()};
+ }
+ async function push(d){
+  $("mBtn").disabled=$("mtSaveBtn").disabled=true;
+  var ok=false;
+  try{
+   await api("settings","PATCH",d);
+   setts=Object.assign({},setts,d);
+   applyMaint();ok=true;
+  }catch(e){
+   alert("সেভ হয়নি। নেট অথবা Firebase Rules-এর \"settings\" অনুমতি দেখুন।\n(কারণ: "+(e&&e.message||"অজানা")+")");
+  }
+  $("mBtn").disabled=$("mtSaveBtn").disabled=false;
+  return ok;
+ }
+ window.toggleMaint=async function(){
+  if(role!="admin")return;
+  if(maintOn()){
+   if(confirm("ওয়েবসাইট আবার চালু করবেন? সবাই ওয়েবসাইট দেখতে পাবেন।"))await push({maintenance:false,by:email,ts:Date.now()});
+   return;
+  }
+  var d=formData();
+  if(!d||!confirm("ওয়েবসাইট মেইনটেনেন্সে দেবেন? অ্যাডমিন ছাড়া আর কেউ দেখতে পাবেন না।"))return;
+  d.maintenance=true;
+  await push(d);
+ };
+ $("mtSaveBtn").onclick=async function(){
+  if(role!="admin")return;
+  var d=formData();
+  if(d&&await push(d))alert("আপডেট হয়েছে");
+ };
+
+ /* ভিজিটরের পেজ নতুন টাইমার নিজে থেকেই ধরবে */
+ var KEYS=["maintenance","msg","seatTheme","appLink","showTimer","until","autoOn","since"];
+ window.refreshMaint=async function(){
+  try{
+   var sd=await api("settings"),n=(sd&&typeof sd=="object")?sd:{};
+   var changed=KEYS.some(function(k){return n[k]!==setts[k]});
+   if(changed){setts=n;applyMaint()}
+   setStatus(true);
+  }catch(e){}
+ };
+
+ /* ভিজিটরের ফোনের ঘড়ি ভুল থাকলে সার্ভারের সময় ধরা */
+ fetch(location.href.split("#")[0],{method:"HEAD",cache:"no-store"}).then(function(r){
+  var d=Date.parse(r.headers.get("date")||"");
+  if(!d)return;
+  var diff=d+(+r.headers.get("age")||0)*1000-Date.now();
+  if(Math.abs(diff)>30000){offset=diff;applyMaint()}
+ }).catch(function(){});
+
+ /* ---------- স্পিড ---------- */
+ // ১) আগের বার দেখা ট্রিপ, রুট, নম্বর সঙ্গে সঙ্গে দেখানো (নতুন ডাটা এলে বদলে যাবে)
+ function get(k){try{return JSON.parse(localStorage.getItem("c_"+k))}catch(e){return null}}
+ function set(k,v){try{localStorage.setItem("c_"+k,JSON.stringify(v))}catch(e){}}
+ var cr=get("routes"),ct=get("trips"),cc=get("contacts");
+ if(cr){routes=cr;drawRoutes()}
+ if(ct){trips=ct;drawTrips()}
+ if(cc){contacts=cc;drawContacts()}
+ [["drawRoutes","routes",function(){return routes}],["drawTrips","trips",function(){return trips}],["drawContacts","contacts",function(){return contacts}]].forEach(function(x){
+  var f=window[x[0]];
+  window[x[0]]=function(){f();set(x[1],x[2]())};
+ });
+ // ২) একই কিউআর ছবি বারবার না আঁকা
+ var oQR=window.drawBQR,qrKey="";
+ window.drawBQR=function(a){
+  var k=[a,qrOk,logoOk,isDirect()].join("|");
+  if(k===qrKey){lastAmt=a;return}
+  qrKey=k;oQR(a);
+ };
+ // ৩) সাধারণ ভিজিটরের জন্য লগইন যাচাইয়ের অপেক্ষা না করে সেটিংস আনা
+ var rt=null;
+ try{rt=localStorage.getItem("rt")}catch(e){}
+ if(!rt)refreshMaint();
+})();
+</script>

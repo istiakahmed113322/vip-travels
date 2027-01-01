@@ -508,7 +508,7 @@ body[data-st="green"] .seat.pick{background:linear-gradient(180deg,#f1d57a 0%,#c
    <b>স্টাফ নিয়োগ</b>
    <div class="hint">আগে ওই ব্যক্তিকে ওয়েবসাইটে (স্টাফ লগইন → স্টাফ নতুন অ্যাকাউন্ট) নিজের ফোন নম্বর ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলতে বলুন, তারপর স্টাফ অনুমোদন তালিকা থেকে Approve করুন। (এখান থেকেও ভূমিকা দেওয়া যাবে)</div>
    <label>ফোন নম্বর<input id="sPhone" type="tel" placeholder="01XXXXXXXXX"></label>
-   <label>ভূমিকা<select id="sRole"><option value="counter">কাউন্টার</option><option value="sup">সুপারভাইজার</option><option value="admin">অ্যাডমিন</option><option value="customer">কাস্টমার (ভূমিকা সরান)</option></select></label>
+   <label>ভূমিকা<select id="sRole"><option value="counter">কাউন্টার</option><option value="sup">সুপারভাইজার</option><option value="helper">হেল্পার</option><option value="subadmin">অ্যাডমিন</option><option value="admin">সুপার অ্যাডমিন</option><option value="customer">কাস্টমার (ভূমিকা সরান)</option></select></label>
    <button class="btn green" onclick="setStaff()">সেভ করুন</button>
   </div>
 
@@ -619,7 +619,17 @@ var PERM_LIST=[
  ["editTicket","✏️ টিকিট এডিট করা"],
  ["route","🛣️ রুট যোগ / এডিট / মুছা"],
  ["trip","🚌 ট্রিপ যোগ / এডিট / মুছা"],
- ["contact","📞 কাউন্টার নম্বর যোগ / এডিট / মুছা"]
+ ["contact","📞 কাউন্টার নম্বর যোগ / এডিট / মুছা"],
+ ["sell","🎟️ সরাসরি টিকিট কাটা"],
+ ["mark","☑️ টিকিট ব্যবহৃত চিহ্নিত করা ও সিটের তথ্য দেখা"],
+ ["cancel","❌ টিকিট বাতিল করা"],
+ ["order","💳 অর্ডার অ্যাপ্রুভ / রিজেক্ট"],
+ ["users","👥 ইউজার তালিকা দেখা"],
+ ["block","🚫 সিট বন্ধ / খোলা"],
+ ["omit","🚍 গাড়ি অমিট / রিফান্ড"],
+ ["theme","🎨 সিট প্ল্যান থিম"],
+ ["maint","🛠️ মেইনটেনেন্স"],
+ ["notice","📢 নোটিশ দেওয়া"]
 ];
 // ============================================================
 
@@ -631,6 +641,8 @@ var THEMES=[
 ];
 // ============================================================
 
+var ROLE_NAMES={view:"দর্শক",customer:"কাস্টমার",counter:"কাউন্টার",sup:"সুপারভাইজার",helper:"হেল্পার",subadmin:"অ্যাডমিন",admin:"সুপার অ্যাডমিন"};
+var SITE={ticketSub:"বাস টিকিট",ticketNote:"ধন্যবাদ, শুভ যাত্রা! টিকিটটি যত্নে রাখুন।"},appReady=false;
 var LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var DOM="@vip.travel";
 var PW_KEY="vip#";
@@ -681,8 +693,9 @@ async function googleLogin(){
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function err(){alert("নেটওয়ার্কে সমস্যা বা অনুমতি নেই, আবার চেষ্টা করুন")}
-function isDirect(){return role=="counter"||role=="admin"}
-function canMark(){return role=="counter"||role=="admin"||role=="sup"}
+function isDirect(){return role=="counter"||role=="admin"||can("sell")}
+function canMark(){return role=="counter"||role=="admin"||role=="sup"||can("mark")}
+function seeAll(){return canMark()||can("sell")||can("editTicket")||can("cancel")}
 function setStatus(ok){$("status").textContent=ok?"🟢 লাইভ":"🔴 অফলাইন"}
 function keyOf(e){return String(e).toLowerCase().replace(/\./g,",")}
 function lbl(id){id=String(id);return id.charAt(0)+"-"+id.slice(1)}
@@ -718,7 +731,7 @@ function anyPerm(){
  return false;
 }
 function hasPanel(){return role=="admin"||anyPerm()}
-var SEC_NEED={route:"route",trip:"trip",cont:"contact"};
+var SEC_NEED={users:"users",order:"order",route:"route",trip:"trip",cont:"contact",block:"block",omit:"omit",theme:"theme",maint:"maint",notice:"notice"};
 var A_ALL=["users","order","route","trip","block","theme","sr","hire","perm","cont","maint","app"];
 function secAllowed(id){
  if(role=="admin")return true;
@@ -753,7 +766,7 @@ function drawThemeAdmin(){
  box.innerHTML=h;
 }
 async function setSeatTheme(k){
- if(role!="admin"){deny();return}
+ if(!can("theme")){deny();return}
  try{
   await api("settings","PATCH",{seatTheme:k});
   setts=Object.assign({},setts,{seatTheme:k});
@@ -771,9 +784,9 @@ function applyMaint(){
  // ইনস্টল অ্যাপ বাটন (লিঙ্ক থাকলেই দেখাবে)
  var ib=$("installBtn"),al=(setts&&setts.appLink)||"";
  if(al&&/^https?:\/\//i.test(al)){ib.href=al;ib.style.display="block"}else ib.style.display="none";
- var on=maintOn(),blocked=on&&role!="admin";
+ var on=maintOn(),blocked=on&&!can("maint");
  $("maintOv").className=blocked?"on":"";
- $("maintBar").style.display=(on&&role=="admin")?"block":"none";
+ $("maintBar").style.display=(on&&can("maint"))?"block":"none";
  $("maintTxt").textContent=(setts&&setts.msg)||MAINT_DEFAULT;
  document.body.style.overflow=blocked?"hidden":"";
  // অ্যাডমিন প্যানেলের মেইনটেনেন্স কার্ড
@@ -870,8 +883,7 @@ function drawBQR(amt){
   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(75,60,50,0,Math.PI*2);ctx.fill();
   ctx.drawImage(logoImg,30,15,90,90);
   tx=370;
- }
- ctx.fillStyle="#fff";
+ }ctx.fillStyle="#fff";
  ctx.font="bold 40px sans-serif";ctx.fillText(COMPANY_A+COMPANY_B,tx,62);
  ctx.fillStyle="#e6c35c";
  ctx.font="22px sans-serif";ctx.fillText("বাংলা কিউআর পেমেন্ট",tx,98);
@@ -1158,7 +1170,7 @@ function bkState(id){
  return "free";
 }
 function drawBlockSec(){
- if(role!="admin")return;
+ if(!can("block"))return;
  if(!bTrip||!trips[bTrip])bTrip=tripKeys.length?tripKeys[tripKeys.length-1]:"";
  var o="";
  tripKeys.forEach(function(id){
@@ -1175,7 +1187,7 @@ function bkChange(){
  loadBlock();
 }
 async function loadBlock(){
- if(role!="admin")return;
+ if(!can("block"))return;
  if(!bTrip||!trips[bTrip]){bSeatsD={};drawBlockGrid();return}
  try{
   bSeatsD=(await api("seats/"+bTrip))||{};
@@ -1214,7 +1226,7 @@ function bkTap(id){
  drawBlockGrid();
 }
 async function bkApply(mode){
- if(role!="admin")return;
+ if(!can("block"))return;
  if(!bTrip||!trips[bTrip]){alert("আগে ট্রিপ বেছে নিন");return}
  if(!bPick.length){alert("আগে সিট বাছুন");return}
  var msg=mode=="block"?lbls(bPick)+" সিট বন্ধ করবেন? এই সিটে আর বুকিং হবে না।":lbls(bPick)+" সিট খুলে দেবেন?";
@@ -1264,8 +1276,8 @@ async function permLoad(){
   pmCur=key;
   var r=null;
   try{r=await api("roles/"+key)}catch(e){}
-  var rn={admin:"অ্যাডমিন",counter:"কাউন্টার",sup:"সুপারভাইজার"};
-  $("pmWho").innerHTML='<b>'+esc(dispId(id))+'</b> · ভূমিকা: '+esc(rn[r]||"কাস্টমার")+(r=="admin"?'<br><small style="color:#7a7058">অ্যাডমিনের সব অ্যাক্সেস আগে থেকেই আছে</small>':'');
+  var rn=ROLE_NAMES;
+  $("pmWho").innerHTML='<b>'+esc(dispId(id))+'</b> · ভূমিকা: '+esc(rn[r]||"কাস্টমার")+(r=="admin"?'<br><small style="color:#7a7058">সুপার অ্যাডমিনের সব অ্যাক্সেস আগে থেকেই আছে</small>':'');
   var h="";
   PERM_LIST.forEach(function(p){
    h+='<label class="pmrow"><input type="checkbox" id="pm_'+p[0]+'"'+(d[p[0]]===true?' checked':'')+'><span>'+esc(p[1])+'</span></label>';
@@ -1304,7 +1316,7 @@ function trackUser(){
  api("users/"+keyOf(email),"PATCH",d).catch(function(){});
 }
 async function loadUsers(){
- if(role!="admin")return;
+ if(!can("users"))return;
  var box=$("uList");box.textContent="লোড হচ্ছে...";
  var u={},v={},o={},m={};
  try{u=(await api("users"))||{}}catch(e){}
@@ -1325,10 +1337,10 @@ async function loadUsers(){
  var vs=Object.keys(v),td=today(),tc=0;
  vs.forEach(function(k){if(v[k]&&v[k].day==td)tc++});
  $("uVis").textContent=vs.length;$("uToday").textContent=tc;$("uCnt").textContent=a.length;
- var rn={customer:"কাস্টমার",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"অ্যাডমিন",pending:"স্টাফ (অপেক্ষমাণ)"},h="";
+ var rn=Object.assign({pending:"স্টাফ (অপেক্ষমাণ)"},ROLE_NAMES),h="";
  a.forEach(function(x){
   h+='<div class="row"><span><b>'+esc(x.name||"নাম নেই")+'</b> ('+esc(x.phone||"")+')<small>'+esc(rn[x.role]||"কাস্টমার")+' · সর্বশেষ: '+esc(x.time||"—")+'</small></span>'+
-   (x.phone?'<span class="bt"><button class="small ed" onclick="permOpen(\''+esc(x.phone)+'\')">🔐 অ্যাক্সেস</button></span>':'')+'</div>';
+   (x.phone&&role=="admin"?'<span class="bt"><button class="small ed" onclick="permOpen(\''+esc(x.phone)+'\')">🔐 অ্যাক্সেস</button></span>':'')+'</div>';
  });
  box.innerHTML=h||"কোনো ইউজার নেই";
 }
@@ -1352,7 +1364,7 @@ async function refreshToken(quiet){
 async function loadRole(){
  var r=null;
  try{r=await api("roles/"+keyOf(email))}catch(e){}
- role=(r==="admin"||r==="counter"||r==="sup")?r:"customer";
+ role=(r==="admin"||r==="subadmin"||r==="counter"||r==="sup"||r==="helper")?r:"customer";
  // এই অ্যাকাউন্টের বিশেষ অ্যাক্সেস পড়া
  perms={};
  try{
@@ -1472,7 +1484,7 @@ function logout(){
  restartListeners();
 }
 function applyRole(){
- var names={view:"দর্শক",customer:"কাস্টমার",sup:"সুপারভাইজার",counter:"কাউন্টার",admin:"সুপার অ্যাডমিন"};
+ var names=ROLE_NAMES;
  var panel=hasPanel();
  $("roleTxt").textContent=names[role]+(email?" · "+dispId(email):"");
  $("loginBtn").textContent=role=="view"?"🔒 লগইন":"🚪 লগআউট";
@@ -1481,7 +1493,7 @@ function applyRole(){
  $("adminBox").style.display=panel?"block":"none";
  $("saleBox").style.display="block";
  $("guestHint").style.display=role=="view"?"block":"none";
- $("blockBtn").style.display=role=="admin"?"block":"none";
+ $("blockBtn").style.display=can("block")?"block":"none";
  $("payBox").style.display=isDirect()?"none":"block";
  $("sellBtn").textContent=isDirect()?"টিকিট তৈরি করুন":"অর্ডার জমা দিন";
  $("payNote").textContent=PAY_NOTE;
@@ -1692,7 +1704,7 @@ function seatTap(id){
   return;
  }
  if(x.st=="block"){
-  if(role=="admin"&&confirm(lbl(id)+" সিটের বন্ধ খুলে দেবেন?"))unblock(id);
+  if(can("block")&&confirm(lbl(id)+" সিটের বন্ধ খুলে দেবেন?"))unblock(id);
   return;
  }
  if(!canMark())return;
@@ -1708,7 +1720,7 @@ async function unblock(id){
 }
 function showInfo(no){
  if(String(no).charAt(0)=="P"){
-  if(role!="admin"){alert("এই সিটের পেমেন্ট যাচাই চলছে (অ্যাপ্রুভের অপেক্ষায়)");return}
+  if(!can("order")){alert("এই সিটের পেমেন্ট যাচাই চলছে (অ্যাপ্রুভের অপেক্ষায়)");return}
   api("orders/"+String(no).slice(1)).then(function(o){
    if(!o){alert("অর্ডারের তথ্য পাওয়া যায়নি");return}
    alert("অপেক্ষমাণ অর্ডার"+(o.name?"\nনাম: "+o.name:"")+(o.refNo?"\nটিকিট নং: "+o.refNo:"")+"\nফোন: "+o.phone+"\nসিট: "+lbls(o.seats)+"\nভাড়া: "+o.fare+" টাকা\n"+o.method+" TrxID: "+o.trx+"\n\nঅ্যাডমিন → ⋮ মেনু → 'অর্ডার' থেকে অ্যাপ্রুভ বা রিজেক্ট করুন");
@@ -1718,9 +1730,9 @@ function showInfo(no){
  api("tickets/"+no).then(function(t){
   if(!t){alert("টিকিটের তথ্য পাওয়া যায়নি");return}
   var m="টিকিট: "+t.no+(t.name?"\nনাম: "+t.name:"")+(t.refNo?"\nটিকিট নং: "+t.refNo:"")+"\nফোন: "+t.phone+"\nযাত্রা: "+t.from+" → "+t.to+"\nসিট: "+lbls(t.seats)+"\nভাড়া: "+t.fare+" টাকা";
-  if(role=="admin"){
-   if(confirm(m+"\n\nOK = এই টিকিট বাতিল করে সিট ফাঁকা করবেন?\nCancel = পরের ধাপে এডিটের অপশন"))cancelTicket(t);
-   else if(confirm("এই টিকিট এডিট করবেন?"))editTicket(t.no);
+  if(can("cancel")){
+   if(confirm(m+"\n\nOK = এই টিকিট বাতিল করে সিট ফাঁকা করবেন?\nCancel = বাতিল করবেন না"))cancelTicket(t);
+   else if(can("editTicket")&&confirm("এই টিকিট এডিট করবেন?"))editTicket(t.no);
   }
   else if(can("editTicket")){if(confirm(m+"\n\nএই টিকিট এডিট করবেন?"))editTicket(t.no)}
   else alert(m);
@@ -1771,7 +1783,7 @@ function ticketHTML(t,printable){
  cells+='<div'+(t.name?'':' class="full"')+'><small>ফোন</small><b>'+esc(t.phone)+'</b></div>';
  if(t.refNo)cells+='<div class="full"><small>টিকিট নম্বর</small><b>'+esc(t.refNo)+'</b></div>';
  return '<div class="ticket"'+(printable?' id="ticketBox"':'')+'>'+
- '<div class="tk-top"><img class="tklogo" src="'+LOGO_IMG+'" onerror="this.style.display=\'none\'"><div class="tk-brand">'+COMPANY_A+'<span>'+COMPANY_B+'</span></div><div class="tk-sub">বাস টিকিট</div></div>'+
+ '<div class="tk-top"><img class="tklogo" src="'+LOGO_IMG+'" onerror="this.style.display=\'none\'"><div class="tk-brand">'+COMPANY_A+'<span>'+COMPANY_B+'</span></div><div class="tk-sub">'+esc(SITE.ticketSub)+'</div></div>'+
  '<div class="tk-route">'+route+'</div>'+
  '<div class="tk-grid">'+
  cells+
@@ -1784,7 +1796,7 @@ function ticketHTML(t,printable){
  '<div class="tk-cut"><i class="l"></i><i class="r"></i></div>'+
  '<div class="tk-stub"><div class="tk-no">'+esc(t.no)+'</div>'+
  '<div class="bars">'+barsHTML(String(t.no))+'</div>'+
- '<div class="tk-note">ধন্যবাদ, শুভ যাত্রা! টিকিটটি যত্নে রাখুন।</div></div>'+
+ '<div class="tk-note">'+esc(SITE.ticketNote)+'</div></div>'+
  '</div>';
 }
 async function newTicketNo(){
@@ -1863,7 +1875,7 @@ async function sell(){
 /* ---------- অ্যাডমিন: অর্ডার অ্যাপ্রুভ / রিজেক্ট ---------- */
 async function loadOrders(){
  var box=$("orList");
- if(role!="admin")return;
+ if(!can("order"))return;
  box.textContent="লোড হচ্ছে...";
  try{
   ordersData=(await api("orders"))||{};
@@ -2027,7 +2039,7 @@ async function saveTicketEdit(){
 async function loadTickets(){
  var box=$("tkList");box.textContent="লোড হচ্ছে...";
  try{
-  var u=url("tickets")+(canMark()?"":"&orderBy="+encodeURIComponent('"uid"')+"&equalTo="+encodeURIComponent('"'+uid+'"'));
+  var u=url("tickets")+(seeAll()?"":"&orderBy="+encodeURIComponent('"uid"')+"&equalTo="+encodeURIComponent('"'+uid+'"'));
   var r=await fetch(u,{cache:"no-store"});
   if(!r.ok)throw new Error("x");
   var d=(await r.json())||{};
@@ -2164,7 +2176,7 @@ function saveTripEdit(){
 function srStatus(o){return o.status=="approved"?"approved":o.status=="rejected"?"rejected":"pending"}
 function setSrTab(t){staffTab=t;drawStaffReq()}
 function drawStaffReq(){
- var names={counter:"কাউন্টার",sup:"সুপারভাইজার",admin:"অ্যাডমিন"};
+ var names=ROLE_NAMES;
  staffList=Object.keys(staffReqs||{}).map(function(k){return {k:k,o:staffReqs[k]}}).filter(function(x){return x.o&&typeof x.o=="object"});
  staffList.sort(function(a,b){return (b.o.ts||0)-(a.o.ts||0)});
  var cnt={pending:0,approved:0,rejected:0};
@@ -2181,7 +2193,7 @@ function drawStaffReq(){
  staffList.forEach(function(x,i){
   var o=x.o,s=srStatus(o);
   if(s!=staffTab)return;
-  var sel='<select id="srRole'+i+'"><option value="counter">কাউন্টার</option><option value="sup">সুপারভাইজার</option><option value="admin">অ্যাডমিন</option></select>';
+  var sel='<select id="srRole'+i+'"><option value="counter">কাউন্টার</option><option value="sup">সুপারভাইজার</option><option value="helper">হেল্পার</option><option value="subadmin">অ্যাডমিন</option><option value="admin">সুপার অ্যাডমিন</option></select>';
   var acts="";
   if(s=="pending")acts=sel+'<button class="small gr" onclick="staffAct('+i+',\'approved\')">Approve</button><button class="small" onclick="staffAct('+i+',\'rejected\')">Reject</button>';
   else if(s=="approved")acts='<button class="small" onclick="staffAct('+i+',\'rejected\')">Reject (বন্ধ করুন)</button>';
@@ -2191,13 +2203,12 @@ function drawStaffReq(){
    '<div class="acts">'+acts+'</div></div>';
  });
  $("srList").innerHTML=h||'<div style="margin-top:10px;color:#7a7058">এই তালিকায় কেউ নেই</div>';
-}
-async function staffAct(i,st){
+}async function staffAct(i,st){
  var x=staffList[i];if(!x)return;
  var o=x.o,r="counter";
  if(x.k==keyOf(email)&&st!="approved"){alert("নিজের অ্যাকাউন্ট রিজেক্ট করা যাবে না");return}
  if(st=="approved"){var sel=$("srRole"+i);r=sel?sel.value:"counter"}
- var rn={counter:"কাউন্টার",sup:"সুপারভাইজার",admin:"অ্যাডমিন"};
+ var rn=ROLE_NAMES;
  var q=st=="approved"?(o.name||"")+" ("+(o.phone||"")+") কে '"+rn[r]+"' ভূমিকায় Approve করবেন?":(o.name||"")+" ("+(o.phone||"")+") এর স্টাফ অ্যাকাউন্ট Reject করবেন? স্টাফ ভূমিকাও সরে যাবে।";
  if(!confirm(q))return;
  try{
@@ -2215,7 +2226,7 @@ async function staffAct(i,st){
 async function setStaff(){
  var id=normId($("sPhone").value),v=$("sRole").value;
  if(!id){alert("সঠিক ফোন নম্বর দিন");return}
- if(id==email&&v!="admin"&&!confirm("আপনি নিজের অ্যাডমিন ভূমিকা সরাচ্ছেন। চালিয়ে যাবেন?"))return;
+ if(id==email&&v!="admin"&&!confirm("আপনি নিজের সুপার অ্যাডমিন ভূমিকা সরাচ্ছেন। চালিয়ে যাবেন?"))return;
  try{
   await api("roles/"+keyOf(id),"PUT",v=="customer"?null:v);
   if(v!="customer"){
@@ -2254,6 +2265,8 @@ async function init(){
  try{var sd=await api("settings");setts=(sd&&typeof sd=="object")?sd:{}}catch(e){}
  applyRole();
  restartListeners();
+ appReady=true;
+ applyRole();
  startMaintPoll();
  track();
  if(email)trackUser();
@@ -2270,7 +2283,7 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
  if(matchMedia('(display-mode: standalone)').matches)return;
  var ev=null,b=document.createElement('div');
  b.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:95;display:flex;align-items:center;gap:10px;padding:10px;background:#fff;color:#14284b;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.3)';
- b.innerHTML='<img src="logo.png" width="44" height="44"><b style="flex:1">ভিআইপি ট্রাভেলস অ্যাপ</b><button style="padding:9px 14px;border:0;border-radius:10px;background:#14284b;color:#fff">ইনস্টল</button><span style="padding:6px;font-size:18px">✕</span>';
+ b.innerHTML='<img src="logo.png" width="44" height="44"><b id="insName" style="flex:1">ভিআইপি ট্রাভেলস অ্যাপ</b><button style="padding:9px 14px;border:0;border-radius:10px;background:#14284b;color:#fff">ইনস্টল</button><span style="padding:6px;font-size:18px">✕</span>';
  document.body.appendChild(b);
  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
  addEventListener('appinstalled',function(){b.remove()});
@@ -2570,7 +2583,7 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
   drawOmAdmin();omitRefunds();drawTripPick();drawPlan();
  }
  window.omitGo=async function(){
-  if(role!="admin"){deny();return}
+  if(!can("omit")){deny();return}
   var id=$("omTrip").value,d=$("omDate").value,why=$("omWhy").value.trim();
   if(!trips[id]||!d){alert("ট্রিপ ও তারিখ বেছে নিন");return}
   if(!confirm(tname(id)+"\n"+bnd(d)+"\n\nএই গাড়ি অমিট করবেন? সব টিকিট বাতিল হবে, এটা ফেরানো যাবে না।"))return;
@@ -2580,15 +2593,15 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
   OM[id+"~"+d]=v;$("omWhy").value="";
   await run(id,d);
  };
- window.omitRecheck=function(k){var p=k.split("~");if(role=="admin")run(p[0],p[1])};
+ window.omitRecheck=function(k){var p=k.split("~");if(can("omit"))run(p[0],p[1])};
  window.omitUndo=async function(k){
-  if(role!="admin")return;
+  if(!can("omit"))return;
   if(!confirm("গাড়িটি আবার চালু করবেন? আগে বাতিল হওয়া টিকিট বাতিলই থাকবে, রিফান্ড দিতে হবে।"))return;
   try{await api("settings/omit/"+k,"PUT",null);delete OM[k];drawOmAdmin();drawTripPick();drawPlan()}catch(e){err()}
  };
 
  window.omitRefunds=async function(){
-  if(role!="admin")return;
+  if(!can("omit"))return;
   try{
    var tk=(await api("tickets"))||{},od=(await api("orders"))||{},pay={},a=[],k,x;
    for(k in od){x=od[k];if(x&&x.tno)pay[x.tno]=x}
@@ -2606,7 +2619,7 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
   }catch(e){err()}
  };
  window.omitPaid=async function(type,key){
-  if(role!="admin")return;
+  if(!can("omit"))return;
   var r=prompt("টাকা পাঠিয়ে থাকলে রিফান্ডের TrxID লিখুন (নগদ দিলে ফাঁকা রাখুন)","");
   if(r===null)return;
   try{await api(type+"/"+key,"PATCH",{refund:"done",refundTrx:r.trim(),refundTs:Date.now()});omitRefunds()}catch(e){err()}
@@ -2616,7 +2629,7 @@ document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifes
  listen("settings/omit",function(d){
   OM=(d&&typeof d=="object")?d:{};
   drawTripPick();drawPlan();
-  if(role=="admin"&&aSec=="omit")drawOmAdmin();
+  if(can("omit")&&aSec=="omit")drawOmAdmin();
  },8000);
 
  /* ---------- ছোট ইনস্টল অ্যারো ---------- */
@@ -2816,7 +2829,7 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
   return ok;
  }
  window.toggleMaint=async function(){
-  if(role!="admin")return;
+  if(!can("maint"))return;
   if(maintOn()){
    if(confirm("ওয়েবসাইট আবার চালু করবেন? সবাই ওয়েবসাইট দেখতে পাবেন।"))await push({maintenance:false,by:email,ts:Date.now()});
    return;
@@ -2827,17 +2840,17 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
   await push(d);
  };
  $("mtSaveBtn").onclick=async function(){
-  if(role!="admin")return;
+  if(!can("maint"))return;
   var d=formData();
   if(d&&await push(d))alert("আপডেট হয়েছে");
  };
 
  /* ভিজিটরের পেজ নতুন টাইমার নিজে থেকেই ধরবে */
- var KEYS=["maintenance","msg","seatTheme","appLink","showTimer","until","autoOn","since"];
+ var KEYS=["maintenance","msg","seatTheme","appLink","showTimer","until","autoOn","since","site"];
  window.refreshMaint=async function(){
   try{
    var sd=await api("settings"),n=(sd&&typeof sd=="object")?sd:{};
-   var changed=KEYS.some(function(k){return n[k]!==setts[k]});
+   var changed=KEYS.some(function(k){return JSON.stringify(n[k])!==JSON.stringify(setts[k])});
    if(changed){setts=n;applyMaint()}
    setStatus(true);
   }catch(e){}
@@ -2866,7 +2879,7 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
  // ২) একই কিউআর ছবি বারবার না আঁকা
  var oQR=window.drawBQR,qrKey="";
  window.drawBQR=function(a){
-  var k=[a,qrOk,logoOk,isDirect()].join("|");
+  var k=[a,qrOk,logoOk,isDirect(),qrImg.src.length,logoImg.src.length,COMPANY_A,COMPANY_B].join("|");
   if(k===qrKey){lastAmt=a;return}
   qrKey=k;oQR(a);
  };
@@ -2874,5 +2887,276 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
  var rt=null;
  try{rt=localStorage.getItem("rt")}catch(e){}
  if(!rt)refreshMaint();
+})();
+</script>
+<!-- ===== নোটিশ পপআপ + ওয়েবসাইটের লেখা / ছবি পরিবর্তন ===== -->
+<style>
+#ntOv{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:98;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:24px}
+#ntBox{width:100%;max-width:380px;max-height:85vh;display:flex;flex-direction:column;background:#fff;border-radius:22px;padding:18px 16px;text-align:center}
+#ntScroll{overflow:auto;min-height:0}
+#ntTitle{margin:0 0 12px;font-size:20px;color:#0f2e24}
+#ntImg{display:block;max-width:100%;max-height:40vh;margin:0 auto 12px;border-radius:12px}
+#ntText{white-space:pre-line;word-break:break-word;font-size:16px;line-height:1.9;color:#3d5a52}
+#ntOk{align-self:center;flex:none;margin-top:14px;padding:12px 48px;border:0;border-radius:16px;background:#0a7a58;color:#fff;font-size:16px;font-family:inherit}
+#a_notice textarea,#a_site textarea{width:100%;padding:12px;margin-top:5px;font-size:16px;font-family:inherit;border:1px solid #d9cdb0;border-radius:12px}
+.nt-prev{display:block;max-width:160px;max-height:120px;margin-top:8px;border-radius:10px}
+</style>
+<div id="ntOv"><div id="ntBox"><div id="ntScroll"><h3 id="ntTitle"></h3><img id="ntImg" alt=""><div id="ntText"></div></div><button type="button" id="ntOk">Confirm</button></div></div>
+<script>
+(function(){
+ var list={},queue=[],seen={},showing=null,editId="",img="",imgDirty=false,busy=false;
+ var TARGETS=[["view","লগইন ছাড়া দর্শক"],["customer","কাস্টমার"],["counter","কাউন্টার"],["sup","সুপারভাইজার"],["helper","হেল্পার"],["subadmin","অ্যাডমিন"],["admin","সুপার অ্যাডমিন"]];
+ function store(s,k,v){try{if(v===undefined)return window[s].getItem(k);window[s].setItem(k,v)}catch(e){return null}}
+ function isImg(d){return typeof d=="string"&&d.indexOf("data:image/")===0}
+ // গ্যালারির ছবি ছোট করে নেওয়া
+ function shrink(file,max,type,cb){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+   var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   var x=c.getContext("2d");
+   if(type=="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}
+   x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL(type,.8));
+  };
+  im.onerror=function(){alert("ছবিটি পড়া যায়নি, অন্য ছবি দিন")};
+  im.src=u;
+ }
+
+ /* ---------- পপআপ ---------- */
+ function key(id){return "nt_"+id+"_"+(list[id].ts||0)}
+ function wanted(id){
+  var n=list[id];
+  if(!n||!n.on||!n.to||!n.to[role])return false;
+  if(seen[key(id)+role])return false;
+  return !(n.once&&store("localStorage",key(id)));
+ }
+ function hide(){$("ntOv").style.display="none";showing=null}
+ function paint(n,data){
+  $("ntTitle").textContent=n.title||"গুরুত্বপূর্ণ";
+  $("ntText").textContent=n.text||"";
+  var i=$("ntImg");
+  if(isImg(data)){i.src=data;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}
+  $("ntOv").style.display="flex";
+  $("ntScroll").scrollTop=0;
+ }
+ async function next(){
+  if(!appReady||busy||showing)return;
+  if($("maintOv").className=="on"||$("loginModal").style.display=="flex")return;
+  var id=Object.keys(list).sort().reverse().filter(wanted)[0];
+  if(!id)return;
+  busy=true;
+  var r=role,n=list[id],d="";
+  if(n.img){try{d=await api("notices/img/"+id)}catch(e){}}
+  busy=false;
+  if(r!==role||!list[id]||!wanted(id))return;
+  showing={id:id,role:r};
+  paint(n,d);
+ }
+ $("ntOk").onclick=function(){
+  if(showing&&showing.id&&list[showing.id]){
+   seen[key(showing.id)+showing.role]=1;
+   if(list[showing.id].once)store("localStorage",key(showing.id),"1");
+  }
+  hide();next();
+ };
+ setInterval(next,1000);
+ listen("notices/list",function(d){
+  list=(d&&typeof d=="object")?d:{};
+  if(showing&&showing.id&&!list[showing.id])hide();
+  drawList();next();
+ },20000);
+ var oRole=window.applyRole;
+ window.applyRole=function(){
+  oRole();
+  if(showing&&showing.id&&showing.role!==role)hide();
+  // সিট প্ল্যানের বাইরে থাকা অনুমতি ভিত্তিক বাটন
+  var s=$("am_site");if(s)s.style.display=role=="admin"?"block":"none";
+ };
+
+ /* ---------- অ্যাডমিন: নোটিশ ---------- */
+ $("am_block").insertAdjacentHTML("beforebegin",'<button id="am_notice" onclick="aGo(\'notice\')">📢 নোটিশ</button><button id="am_site" onclick="aGo(\'site\')">✍️ ওয়েবসাইটের লেখা ও ছবি</button>');
+ $("a_block").insertAdjacentHTML("beforebegin",
+  '<div class="card asec" id="a_notice"><b>📢 নোটিশ দিন</b>'+
+  '<div class="lbl">কারা দেখবে</div>'+
+  '<label class="pmrow"><input type="checkbox" id="ntAll"><span>সবাই</span></label>'+
+  TARGETS.map(function(t){return '<label class="pmrow"><input type="checkbox" class="ntTo" value="'+t[0]+'"><span>'+t[1]+'</span></label>'}).join("")+
+  '<label>শিরোনাম<input id="ntT" placeholder="গুরুত্বপূর্ণ"></label>'+
+  '<label>নোটিশ<textarea id="ntB" rows="5" placeholder="এখানে নোটিশ লিখুন"></textarea></label>'+
+  '<label>ছবি (ঐচ্ছিক)<input id="ntF" type="file" accept="image/*"></label>'+
+  '<img id="ntPv" class="nt-prev" alt="" style="display:none"><button type="button" class="small" id="ntRm" style="display:none;margin-top:6px">ছবি সরান</button>'+
+  '<label class="pmrow"><input type="checkbox" id="ntOnce"><span>একবার Confirm করলে আর দেখাবে না</span></label>'+
+  '<button class="btn gray" id="ntTry">👁️ আগে দেখে নিন</button>'+
+  '<button class="btn green" id="ntSave">নোটিশ প্রকাশ করুন</button>'+
+  '<button class="btn gray" id="ntCancel" style="display:none">এডিট বাতিল</button>'+
+  '<div class="gh2">আগের নোটিশ</div><div id="ntList"></div></div>');
+ A_ALL.push("notice","site");
+ aNames.notice="📢 নোটিশ";aNames.site="✍️ ওয়েবসাইটের লেখা ও ছবি";
+
+ function boxes(){return Array.prototype.slice.call(document.querySelectorAll(".ntTo"))}
+ $("ntAll").onchange=function(){boxes().forEach(function(b){b.checked=$("ntAll").checked})};
+ boxes().forEach(function(b){b.onchange=function(){$("ntAll").checked=boxes().every(function(x){return x.checked})}});
+ function showPv(){
+  var on=isImg(img);
+  $("ntPv").style.display=$("ntRm").style.display=on?"block":"none";
+  if(on)$("ntPv").src=img;
+ }
+ $("ntF").onchange=function(){var f=this.files[0];if(f)shrink(f,900,"image/jpeg",function(d){img=d;imgDirty=true;showPv()})};
+ $("ntRm").onclick=function(){img="";imgDirty=true;$("ntF").value="";showPv()};
+ function reset(){
+  editId="";img="";imgDirty=false;$("ntT").value=$("ntB").value=$("ntF").value="";
+  $("ntOnce").checked=$("ntAll").checked=false;boxes().forEach(function(b){b.checked=false});
+  $("ntSave").textContent="নোটিশ প্রকাশ করুন";$("ntCancel").style.display="none";showPv();
+ }
+ $("ntCancel").onclick=reset;
+ $("ntTry").onclick=function(){
+  var t=$("ntB").value.trim();
+  if(!t&&!img){alert("লেখা বা ছবি দিন");return}
+  showing={id:"",role:role};paint({title:$("ntT").value.trim(),text:t},img);
+ };
+ $("ntSave").onclick=async function(){
+  if(!can("notice")){deny();return}
+  var to={},text=$("ntB").value.trim();
+  boxes().forEach(function(b){if(b.checked)to[b.value]=true});
+  if(!Object.keys(to).length){alert("কারা দেখবে সেটা বাছুন");return}
+  if(!text&&!img){alert("লেখা বা ছবি দিন");return}
+  var id=editId||"n"+Date.now(),old=list[id];
+  var n={title:$("ntT").value.trim(),text:text,to:to,once:$("ntOnce").checked,on:old?!!old.on:true,img:!!img,ts:Date.now(),by:email};
+  this.disabled=true;
+  try{
+   if(imgDirty)await api("notices/img/"+id,"PUT",img||null);
+   await api("notices/list/"+id,"PUT",n);
+   list[id]=n;reset();drawList();alert("নোটিশ সেভ হয়েছে");
+  }catch(e){alert("সেভ হয়নি। Firebase Rules-এ \"notices\" অংশ যোগ করা হয়েছে কিনা দেখুন।")}
+  this.disabled=false;
+ };
+ function drawList(){
+  var box=$("ntList");
+  box.innerHTML=Object.keys(list).sort().reverse().map(function(id){
+   var n=list[id],who=TARGETS.filter(function(t){return n.to&&n.to[t[0]]}).map(function(t){return t[1]}).join(", ");
+   return '<div class="sr"><b>'+esc(n.title||"গুরুত্বপূর্ণ")+'</b> '+(n.on?'✅ চালু':'⛔ বন্ধ')+(n.img?' 🖼️':'')+
+    '<small>'+esc(String(n.text||"").slice(0,80))+'<br>দেখবে: '+esc(who)+'</small><div class="acts" data-id="'+esc(id)+'">'+
+    '<button class="small ed" data-a="edit">এডিট</button><button class="small gr" data-a="toggle">'+(n.on?'বন্ধ করুন':'চালু করুন')+'</button><button class="small" data-a="del">মুছুন</button></div></div>';
+  }).join("")||'<div style="color:#7a7058;margin-top:8px">কোনো নোটিশ নেই</div>';
+ }
+ $("ntList").onclick=async function(e){
+  var a=e.target.getAttribute("data-a");if(!a)return;
+  if(!can("notice")){deny();return}
+  var id=e.target.parentNode.getAttribute("data-id"),n=list[id];if(!n)return;
+  try{
+   if(a=="del"){
+    if(!confirm("নোটিশটি মুছবেন?"))return;
+    await api("notices/list/"+id,"PUT",null);await api("notices/img/"+id,"PUT",null);
+    delete list[id];if(editId==id)reset();
+   }else if(a=="toggle"){
+    await api("notices/list/"+id,"PATCH",{on:!n.on,ts:Date.now()});n.on=!n.on;n.ts=Date.now();
+   }else{
+    var d=n.img?await api("notices/img/"+id):"";
+    reset();editId=id;img=d||"";
+    $("ntT").value=n.title||"";$("ntB").value=n.text||"";$("ntOnce").checked=!!n.once;
+    boxes().forEach(function(b){b.checked=!!(n.to&&n.to[b.value])});
+    $("ntAll").checked=boxes().every(function(x){return x.checked});
+    $("ntSave").textContent="পরিবর্তন সেভ করুন";$("ntCancel").style.display="block";showPv();
+    $("ntT").scrollIntoView({behavior:"smooth",block:"center"});
+   }
+  }catch(x){err()}
+  drawList();
+ };
+
+ /* ---------- সুপার অ্যাডমিন: ওয়েবসাইটের লেখা ---------- */
+ var calls=document.querySelectorAll("#maintOv a.mcall"),fdev=document.querySelector(".fdev");
+ var DEF={nameA:"ভিআইপি",nameB:"ট্রাভেলস",
+  copy:"Copyright © {year} ভিআইপি ট্রাভেলস। All Rights Reserved.",
+  devLabel:"Developed by",devName:"Istiak Ahmed",devLink:"https://wa.me/8801797003025",
+  mTitle:"ওয়েবসাইট মেইনটেনেন্সে আছে",mDevPhone:"09697774025",mAdminPhone:"01713-705304",
+  complaint:COMPLAINT_PHONE,supTitle:"📞 যোগাযোগ করুন",
+  payNote:PAY_NOTE,guest:$("guestHint").textContent,
+  ticketSub:SITE.ticketSub,ticketNote:SITE.ticketNote};
+ var FIELDS=[["nameA","নামের প্রথম অংশ"],["nameB","নামের দ্বিতীয় অংশ (সোনালি রঙ)"],["copy","নিচের কপিরাইট লেখা ({year} দিলে চলতি বছর বসবে)"],["devLabel","ডেভেলপার লাইনের লেখা"],["devName","ডেভেলপারের নাম (ফাঁকা দিলে লাইন লুকাবে)"],["devLink","ডেভেলপারের লিঙ্ক"],["mTitle","মেইনটেনেন্সের শিরোনাম"],["mDevPhone","মেইনটেনেন্স স্ক্রিনে ডেভেলপার নম্বর"],["mAdminPhone","মেইনটেনেন্স স্ক্রিনে অ্যাডমিন নম্বর"],["complaint","অভিযোগ ও পরামর্শ নম্বর"],["supTitle","যোগাযোগ বক্সের শিরোনাম"],["payNote","পেমেন্টের নির্দেশনা"],["guest","দর্শকদের জন্য নির্দেশনা"],["ticketSub","টিকিটে নামের নিচের লেখা"],["ticketNote","টিকিটের নিচের লেখা"]];
+ var LONG={copy:1,payNote:1,guest:1,ticketNote:1};
+ function val(k){var v=setts&&setts.site&&setts.site[k];return typeof v=="string"?v:DEF[k]}
+ var lastSite="";
+ function applySite(){
+  var j=JSON.stringify((setts&&setts.site)||{});
+  if(j===lastSite)return;
+  lastSite=j;
+  var a=val("nameA"),b=val("nameB"),full=a+" "+b;
+  COMPANY_A=a+" ";COMPANY_B=b;
+  var ins=$("insName");if(ins)ins.textContent=full+" অ্যাপ";
+  var h=document.querySelector("header h1");h.textContent=a+" ";
+  var sp=document.createElement("span");sp.textContent=b;h.appendChild(sp);
+  document.title=full+" - সিট প্ল্যান ও টিকিট";
+  var lg=document.querySelector(".lg-head div");if(lg)lg.textContent=full;
+  document.querySelector("#maintOv .mfoot").textContent=full+" • অসুবিধার জন্য দুঃখিত";
+  document.querySelector(".fcopy").textContent=val("copy").replace("{year}",new Date().getFullYear());
+  fdev.style.display=val("devName")?"":"none";
+  fdev.textContent=val("devLabel")+" ";
+  var l=document.createElement("a");l.textContent=val("devName");l.target="_blank";l.rel="noopener";
+  if(/^(https?:|tel:)/i.test(val("devLink")))l.href=val("devLink");
+  fdev.appendChild(l);
+  document.querySelector("#maintOv h2").textContent=val("mTitle");
+  [val("mDevPhone"),val("mAdminPhone")].forEach(function(p,i){
+   calls[i].href="tel:"+telOf(p);calls[i].querySelector("small").textContent=p;calls[i].style.display=p?"":"none";
+  });
+  COMPLAINT_PHONE=val("complaint");
+  document.querySelector("#supPanel .sh").textContent=val("supTitle");
+  PAY_NOTE=val("payNote");$("payNote").textContent=PAY_NOTE;
+  $("guestHint").textContent=val("guest");
+  SITE.ticketSub=val("ticketSub");SITE.ticketNote=val("ticketNote");
+  drawContacts();drawBQR(lastAmt);
+ }
+ var oMaint=window.applyMaint;
+ window.applyMaint=function(){oMaint();applySite()};
+
+ $("a_block").insertAdjacentHTML("beforebegin",
+  '<div class="card asec" id="a_site"><b>✍️ ওয়েবসাইটের লেখা ও ছবি</b><div class="hint">শুধু সুপার অ্যাডমিন বদলাতে পারবেন।</div>'+
+  FIELDS.map(function(f){return '<label>'+f[1]+(LONG[f[0]]?'<textarea rows="3" id="st_'+f[0]+'"></textarea>':'<input id="st_'+f[0]+'">')+'</label>'}).join("")+
+  '<button class="btn green" id="stSave">লেখা সেভ করুন</button><button class="btn gray" id="stReset">আগের (ডিফল্ট) লেখায় ফিরুন</button>'+
+  '<div class="gh2">লোগো</div><label>নতুন লোগো<input type="file" accept="image/*" id="md_logo"></label><button class="btn gray" id="mdx_logo">আগের লোগো ফিরিয়ে আনুন</button>'+
+  '<div class="gh2">পেমেন্ট কিউআর</div><label>নতুন কিউআর ছবি<input type="file" accept="image/*" id="md_qr"></label><button class="btn gray" id="mdx_qr">আগের কিউআর ফিরিয়ে আনুন</button></div>');
+ function fill(){FIELDS.forEach(function(f){$("st_"+f[0]).value=val(f[0])})}
+ async function saveSite(v){
+  if(role!="admin"){deny();return}
+  try{
+   await api("settings/site","PUT",v);
+   setts=Object.assign({},setts,{site:v});applyMaint();fill();alert("সেভ হয়েছে");
+  }catch(e){alert("সেভ হয়নি। নেট অথবা Firebase Rules-এর \"settings\" অনুমতি দেখুন।")}
+ }
+ $("stSave").onclick=function(){
+  var v={};FIELDS.forEach(function(f){v[f[0]]=$("st_"+f[0]).value.trim()});
+  if(!v.nameA&&!v.nameB){alert("ওয়েবসাইটের নাম ফাঁকা রাখা যাবে না");return}
+  saveSite(v);
+ };
+ $("stReset").onclick=function(){if(confirm("সব লেখা আগের মতো করবেন?"))saveSite(null)};
+
+ /* ---------- লোগো ও কিউআর ---------- */
+ var ORIG={logo:LOGO_IMG,qr:QR_IMG},lastMedia={};
+ function setMedia(k,d){
+  var src=isImg(d)?d:ORIG[k];
+  if((lastMedia[k]||ORIG[k])===src)return;
+  lastMedia[k]=src;
+  if(k=="logo"){
+   LOGO_IMG=src;logoOk=false;logoImg.src=src;
+   [$("hLogo"),$("mLogo"),document.querySelector(".lg-head img")].forEach(function(e){if(e){e.style.display="";e.src=src}});
+  }else{QR_IMG=src;qrOk=false;qrImg.src=src}
+ }
+ ["logo","qr"].forEach(function(k){
+  listen("notices/media/"+k,function(d){setMedia(k,d)},60000);
+  async function put(d){
+   if(role!="admin"){deny();return}
+   try{await api("notices/media/"+k,"PUT",d);setMedia(k,d);alert("সেভ হয়েছে")}
+   catch(e){alert("সেভ হয়নি। Firebase Rules-এ \"notices\" অংশ দেখুন।")}
+  }
+  $("md_"+k).onchange=function(){
+   var f=this.files[0],el=this;if(!f)return;
+   if(confirm(k=="qr"?"পেমেন্ট কিউআর বদলাবেন? এরপর কাস্টমারের টাকা এই কিউআরে যাবে।":"লোগো বদলাবেন?"))
+    shrink(f,k=="qr"?1200:400,"image/png",put);
+   el.value="";
+  };
+  $("mdx_"+k).onclick=function(){if(confirm("আগের ছবি ফিরিয়ে আনবেন?"))put(null)};
+ });
+
+ var oGo=window.aGo;
+ window.aGo=function(id){oGo(id);if(aSec=="notice")drawList();if(aSec=="site")fill()};
+ drawList();applyRole();
 })();
 </script>

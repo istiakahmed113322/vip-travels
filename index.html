@@ -3159,4 +3159,80 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
  window.aGo=function(id){oGo(id);if(aSec=="notice")drawList();if(aSec=="site")fill()};
  drawList();applyRole();
 })();
+</script><!-- ===== সরাসরি স্টাফ অ্যাকাউন্ট খোলা (ফাইলের একদম নিচে পেস্ট করুন) ===== -->
+<script>
+(function(){
+ var card=$("a_hire");
+ if(!card||$("nsBox"))return;
+
+ card.querySelector("b").insertAdjacentHTML("afterend",
+  '<div id="nsBox">'+
+  '<div class="gh2">➕ নতুন স্টাফ অ্যাকাউন্ট খুলুন</div>'+
+  '<label>স্টাফের নাম<input id="nsName" autocomplete="off"></label>'+
+  '<label>ফোন নম্বর<input id="nsPhone" type="tel" autocomplete="off" placeholder="01XXXXXXXXX"></label>'+
+  '<label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)<input id="nsPass" type="text" autocomplete="off" autocapitalize="off"></label>'+
+  '<label>ভূমিকা<select id="nsRole"><option value="counter">কাউন্টার</option><option value="sup">সুপারভাইজার</option><option value="helper">হেল্পার</option><option value="subadmin">অ্যাডমিন</option><option value="admin">সুপার অ্যাডমিন</option></select></label>'+
+  '<button type="button" class="btn green" id="nsBtn">অ্যাকাউন্ট খুলুন</button>'+
+  '<div id="nsMsg" style="margin-top:10px"></div>'+
+  '<div class="gh2">আগের অ্যাকাউন্টের ভূমিকা বদলান</div>'+
+  '</div>');
+ var old=card.querySelector(".hint");
+ if(old)old.textContent="আগে থেকে অ্যাকাউন্ট থাকলে নিচে ফোন নম্বর দিয়ে ভূমিকা বদলান বা সরান।";
+
+ // অ্যাডমিনের লগইন ঠিক রেখে আলাদাভাবে Firebase-এ অনুরোধ
+ async function auth(method,body){
+  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+method+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var d=await r.json();
+  return {ok:r.ok,d:d,code:(d.error&&d.error.message)||""};
+ }
+ function say(cls,html){$("nsMsg").innerHTML='<div class="'+cls+'">'+html+'</div>'}
+
+ // ফেরত দেয়: "new" = পাসওয়ার্ড সেট হয়েছে, "keep" = আগের পাসওয়ার্ডই থাকবে, "" = বাতিল
+ async function makeAccount(id,pw){
+  var login={email:id,password:pw,returnSecureToken:true};
+  var x=await auth("signUp",login);
+  if(x.ok)return "new";
+  if(x.code.indexOf("EMAIL_EXISTS")<0)throw new Error(x.code);
+  // কাস্টমার অ্যাকাউন্ট থাকলে তার পাসওয়ার্ড বদলে স্টাফের পাসওয়ার্ড বসানো
+  var c=await auth("signInWithPassword",{email:id,password:PW_KEY+dispId(id),returnSecureToken:true});
+  if(c.ok){
+   if(!confirm("এই নম্বরে কাস্টমার অ্যাকাউন্ট আছে। এটাকে স্টাফ অ্যাকাউন্ট বানিয়ে নতুন পাসওয়ার্ড বসাবেন?"))return "";
+   var u=await auth("update",{idToken:c.d.idToken,password:pw,returnSecureToken:false});
+   if(!u.ok)throw new Error(u.code);
+   return "new";
+  }
+  var s=await auth("signInWithPassword",login);
+  if(s.ok)return "new";
+  if(s.code.indexOf("TOO_MANY")>=0||s.code.indexOf("DISABLED")>=0)throw new Error(s.code);
+  return confirm("এই নম্বরে আগে থেকেই অন্য পাসওয়ার্ডের অ্যাকাউন্ট আছে। পাসওয়ার্ড বদলাবে না, শুধু ভূমিকা দেবেন?")?"keep":"";
+ }
+
+ $("nsBtn").onclick=async function(){
+  if(role!="admin"){deny();return}
+  var nm=$("nsName").value.trim(),id=normId($("nsPhone").value),pw=$("nsPass").value.trim(),r=$("nsRole").value;
+  $("nsMsg").innerHTML="";
+  if(!nm){say("bad","স্টাফের নাম লিখুন");return}
+  if(!id||!isPhoneId(id)){say("bad","সঠিক ফোন নম্বর দিন (01XXXXXXXXX)");return}
+  if(id==email){say("bad","নিজের নম্বর দিয়ে খোলা যাবে না");return}
+  if(pw.length<6){say("bad","পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে");return}
+  if(pw==PW_KEY+dispId(id)){say("bad","এই পাসওয়ার্ড সহজে অনুমান করা যায়, অন্যটা দিন");return}
+  if(!confirm(nm+" ("+dispId(id)+") কে '"+ROLE_NAMES[r]+"' হিসেবে অ্যাকাউন্ট দেবেন?"))return;
+  var btn=this;
+  btn.disabled=true;btn.textContent="অপেক্ষা করুন...";
+  try{
+   var res=await makeAccount(id,pw);
+   if(res){
+    var k=keyOf(id);
+    await api("roles/"+k,"PUT",r);
+    await api("staffReq/"+k,"PATCH",{name:nm,phone:dispId(id),status:"approved",role:r,by:email,ts:Date.now(),dts:Date.now(),time:new Date().toLocaleString("bn-BD")});
+    say("ok","✅ অ্যাকাউন্ট তৈরি হয়েছে<br>ফোন: "+esc(dispId(id))+"<br>"+(res=="new"?"পাসওয়ার্ড: "+esc(pw):"পাসওয়ার্ড: আগেরটাই থাকবে")+"<br>ভূমিকা: "+esc(ROLE_NAMES[r]));
+    $("nsName").value=$("nsPhone").value=$("nsPass").value="";
+   }
+  }catch(e){
+   var m=String(e&&e.message||"");
+   say("bad",m.indexOf("TOO_MANY")>=0?"অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন":m.indexOf("DISABLED")>=0?"এই অ্যাকাউন্ট বন্ধ করা আছে":"কাজটি সম্পূর্ণ হয়নি, একই তথ্য দিয়ে আবার চেষ্টা করুন ("+esc(m)+")");
+  }
+  btn.disabled=false;btn.textContent="অ্যাকাউন্ট খুলুন";
+ };
+})();
 </script>

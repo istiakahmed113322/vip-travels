@@ -3318,4 +3318,52 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
  }
  applyRole();
 })();
+</script><!-- ===== অ্যাকাউন্ট ডিলিট, ফ্রি প্ল্যান (ফাইলের একদম নিচে পেস্ট করুন) ===== -->
+<script>
+(function(){
+ if($("delBtn"))return;
+ $("a_hire").insertAdjacentHTML("beforeend",
+  '<div class="gh2">🗑️ অ্যাকাউন্ট ডিলিট</div>'+
+  '<label>ফোন নম্বর<input id="delPhone" type="tel" autocomplete="off" placeholder="01XXXXXXXXX"></label>'+
+  '<label>পাসওয়ার্ড (সেভ করা না থাকলে লিখুন)<input id="delPass" type="text" autocomplete="off" autocapitalize="off"></label>'+
+  '<button type="button" class="btn red" id="delBtn">অ্যাকাউন্ট ডিলিট করুন</button>');
+
+ async function auth(method,body){
+  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+method+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  return {ok:r.ok,d:await r.json()};
+ }
+
+ $("delBtn").onclick=async function(){
+  if(role!="admin"){deny();return}
+  var id=normId($("delPhone").value),btn=this;
+  if(!id||!isPhoneId(id)){alert("সঠিক ফোন নম্বর দিন");return}
+  if(id==email){alert("নিজের অ্যাকাউন্ট ডিলিট করা যাবে না");return}
+  var k=keyOf(id);
+  btn.disabled=true;btn.textContent="অপেক্ষা করুন...";
+  try{
+   if((await api("roles/"+k))==="admin"){alert("আগে সুপার অ্যাডমিন ভূমিকা সরান");}
+   else if(confirm(dispId(id)+" অ্যাকাউন্টটি স্থায়ীভাবে ডিলিট করবেন? ফেরানো যাবে না।")){
+    // টাইপ করা, সেভ করা, তারপর কাস্টমারের ডিফল্ট পাসওয়ার্ড দিয়ে চেষ্টা
+    var list=[$("delPass").value.trim(),await api("staffPw/"+k),PW_KEY+dispId(id)],token="";
+    for(var i=0;i<list.length&&!token;i++){
+     if(!list[i])continue;
+     var s=await auth("signInWithPassword",{email:id,password:list[i],returnSecureToken:true});
+     if(s.ok)token=s.d.idToken;
+    }
+    var go=true;
+    if(token){
+     var x=await auth("delete",{idToken:token});
+     if(!x.ok)throw new Error("delete");
+    }else go=confirm("পাসওয়ার্ড মেলেনি অথবা লগইন অ্যাকাউন্ট নেই। শুধু ডেটাবেসের তথ্য মুছবেন? (লগইন অ্যাকাউন্ট থাকলে Firebase Console থেকে মুছতে হবে)");
+    if(go){
+     var nodes=["roles","perms","staffReq","staffPw","users"];
+     for(var j=0;j<nodes.length;j++)await api(nodes[j]+"/"+k,"PUT",null);
+     alert(token?"অ্যাকাউন্ট ও তথ্য ডিলিট হয়েছে":"ডেটাবেসের তথ্য মুছে গেছে");
+     $("delPhone").value=$("delPass").value="";
+    }
+   }
+  }catch(e){alert("ডিলিট সম্পূর্ণ হয়নি। নেট দেখে আবার চেষ্টা করুন।")}
+  btn.disabled=false;btn.textContent="অ্যাকাউন্ট ডিলিট করুন";
+ };
+})();
 </script>

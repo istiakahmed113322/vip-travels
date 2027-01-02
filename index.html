@@ -3235,4 +3235,87 @@ body nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,2
   btn.disabled=false;btn.textContent="অ্যাকাউন্ট খুলুন";
  };
 })();
+</script><!-- ===== স্টাফ পাসওয়ার্ড দেখা ও বদলানো (আগের "সরাসরি স্টাফ অ্যাকাউন্ট" কোডের নিচে পেস্ট করুন) ===== -->
+<script>
+(function(){
+ if($("a_pw"))return;
+ PERM_LIST.push(["pw","🔑 স্টাফের পাসওয়ার্ড দেখা ও বদলানো"]);
+ SEC_NEED.pw="pw";
+ A_ALL.push("pw");
+ aNames.pw="🔑 স্টাফ পাসওয়ার্ড";
+ $("am_hire").insertAdjacentHTML("afterend",'<button id="am_pw" style="display:none" onclick="aGo(\'pw\')">🔑 স্টাফ পাসওয়ার্ড</button>');
+ $("a_hire").insertAdjacentHTML("afterend",
+  '<div class="card asec" id="a_pw"><b>🔑 স্টাফ পাসওয়ার্ড</b>'+
+  '<label>স্টাফের ফোন নম্বর<input id="pwPhone" type="tel" autocomplete="off" placeholder="01XXXXXXXXX"></label>'+
+  '<button type="button" class="btn" id="pwShow">👁️ পাসওয়ার্ড দেখুন</button>'+
+  '<label>বর্তমান পাসওয়ার্ড (সেভ করা না থাকলে লিখুন)<input id="pwOld" type="text" autocomplete="off" autocapitalize="off"></label>'+
+  '<label>নতুন পাসওয়ার্ড<input id="pwNew" type="text" autocomplete="off" autocapitalize="off"></label>'+
+  '<button type="button" class="btn green" id="pwSave">পাসওয়ার্ড বদলান</button>'+
+  '<div id="pwMsg" style="margin-top:10px"></div></div>');
+
+ function say(cls,t){$("pwMsg").innerHTML='<div class="'+cls+'">'+t+'</div>'}
+ function target(){
+  if(!can("pw")){deny();return ""}
+  var id=normId($("pwPhone").value);
+  if(!id||!isPhoneId(id)){say("bad","সঠিক ফোন নম্বর দিন");return ""}
+  return id;
+ }
+ async function auth(method,body){
+  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+method+"?key="+API_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  return {ok:r.ok,d:await r.json()};
+ }
+ $("pwPhone").oninput=function(){$("pwMsg").innerHTML="";$("pwOld").value="";$("pwNew").value=""};
+
+ $("pwShow").onclick=async function(){
+  var id=target();if(!id)return;
+  try{
+   var p=await api("staffPw/"+keyOf(id));
+   if(p)say("ok","ফোন: "+esc(dispId(id))+"<br>পাসওয়ার্ড: "+esc(p));
+   else say("warnbox","এই নম্বরের পাসওয়ার্ড সেভ করা নেই");
+  }catch(e){say("bad","দেখার অনুমতি নেই অথবা নেট সমস্যা")}
+ };
+
+ $("pwSave").onclick=async function(){
+  var id=target();if(!id)return;
+  if(id==email){say("bad","নিজের পাসওয়ার্ড এখান থেকে বদলানো যাবে না");return}
+  var nw=$("pwNew").value.trim(),old=$("pwOld").value.trim(),k=keyOf(id),btn=this;
+  if(nw.length<6){say("bad","নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে");return}
+  var def=PW_KEY+dispId(id);
+  if(nw==def||old==def){say("bad","এই পাসওয়ার্ড ব্যবহার করা যাবে না");return}
+  btn.disabled=true;
+  var changed=false;
+  try{
+   if(!old)old=await api("staffPw/"+k);
+   if(!old){say("warnbox","বর্তমান পাসওয়ার্ড লিখুন");btn.disabled=false;return}
+   var s=await auth("signInWithPassword",{email:id,password:old,returnSecureToken:true});
+   if(!s.ok){say("bad","বর্তমান পাসওয়ার্ড মিলছে না অথবা অ্যাকাউন্ট নেই");btn.disabled=false;return}
+   await api("staffPw/"+k,"PUT",old); // আগে অনুমতি যাচাই
+   var u=await auth("update",{idToken:s.d.idToken,password:nw,returnSecureToken:false});
+   if(!u.ok)throw new Error("update");
+   changed=true;
+   await api("staffPw/"+k,"PUT",nw);
+   say("ok","✅ পাসওয়ার্ড বদলানো হয়েছে<br>নতুন পাসওয়ার্ড: "+esc(nw));
+   $("pwOld").value=$("pwNew").value="";
+  }catch(e){
+   say("bad",changed?"পাসওয়ার্ড বদলেছে কিন্তু সেভ হয়নি। লিখে রাখুন: "+esc(nw):"বদলানো যায়নি। অনুমতি বা নেট দেখুন।");
+  }
+  btn.disabled=false;
+ };
+
+ // নতুন অ্যাকাউন্ট খোলার সময় পাসওয়ার্ড সেভ করা
+ var nb=$("nsBtn");
+ if(nb){
+  var make=nb.onclick;
+  nb.onclick=async function(){
+   var id=normId($("nsPhone").value),pw=$("nsPass").value.trim();
+   await make.call(this);
+   var m=$("nsMsg").innerHTML;
+   if(m.indexOf("✅")>=0&&m.indexOf("আগেরটাই")<0){
+    try{await api("staffPw/"+keyOf(id),"PUT",pw)}
+    catch(e){alert("অ্যাকাউন্ট হয়েছে, কিন্তু পাসওয়ার্ড সেভ হয়নি। Firebase Rules দেখুন।")}
+   }
+  };
+ }
+ applyRole();
+})();
 </script>
